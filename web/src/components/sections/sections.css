@@ -1,0 +1,597 @@
+/* Shared by the home page's sections below the 3D scene, and the intro above it. */
+
+.section__title {
+  max-width: 16ch;
+  margin: 0;
+}
+
+.section__lead {
+  max-width: 34em;
+  margin: 20px 0 0;
+  color: var(--color-mist);
+}
+
+/* ---------- Intro and numbers ---------- */
+
+.intro {
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+}
+
+.intro__statement {
+  max-width: 18ch;
+  margin: 0;
+}
+
+.intro__line-mask {
+  margin-bottom: -0.1em;
+  padding-bottom: 0.1em;
+}
+
+.intro__lead {
+  max-width: 34em;
+  margin: 32px 0 0;
+  color: var(--color-mist);
+}
+
+.intro__towns {
+  max-width: 34em;
+  margin: 40px 0 0;
+  padding-top: 24px;
+  border-top: 1px solid rgba(243, 239, 233, 0.12);
+  color: var(--color-paper);
+}
+
+/* ---------- Services ---------- */
+
+.services__grid {
+  display: grid;
+  gap: 16px;
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.service {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  overflow: clip;
+  transform-style: preserve-3d;
+}
+
+.service__photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: clip;
+}
+
+/* Slightly oversized, so it can shift under the pointer without showing an edge. */
+.service__photo img {
+  inset: -14px !important;
+  width: calc(100% + 28px) !important;
+  height: calc(100% + 28px) !important;
+  max-width: none;
+  object-fit: cover;
+}
+
+.service__body {
+  padding: 18px 20px 22px;
+}
+
+.service__title {
+  margin: 0;
+}
+
+.service__text {
+  margin: 6px 0 0;
+  color: var(--color-mist);
+}
+
+@media (min-width: 640px) {
+  .services__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .services__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  /* Two lead cards across the top, then five. */
+  .services__item {
+    grid-column: span 4;
+  }
+
+  .services__item[data-lead] {
+    grid-column: span 6;
+  }
+
+  .services__item[data-lead] .service__photo {
+    aspect-ratio: 16 / 9;
+  }
+
+  .services__item:nth-child(n + 6) {
+    grid-column: span 6;
+  }
+
+  .services__item:nth-child(n + 6) .service {
+    grid-template-columns: 40% 1fr;
+    grid-template-rows: auto;
+  }
+
+  .services__item:nth-child(n + 6) .service__photo {
+    aspect-ratio: auto;
+    min-height: 180px;
+  }
+
+  .services__item:nth-child(n + 6) .service__body {
+    align-self: center;
+  }
+}
+
+/* ---------- Selected projects ---------- */
+
+.gallery {
+  min-height: 100svh;
+  padding-block: var(--section-pad);
+}
+
+.gallery__viewport {
+  margin-top: 40px;
+  /* Phones: a plain swipeable row. */
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+
+.gallery__viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.gallery__track {
+  display: flex;
+  gap: 16px;
+  width: max-content;
+  margin: 0;
+  /* The row starts on the page's left content edge and can run off the right. */
+  padding: 0 var(--gutter) 0 max(var(--gutter), (100vw - var(--wrap-max)) / 2);
+  list-style: none;
+}
+
+.gallery__item {
+  width: min(78vw, 340px);
+  scroll-snap-align: start;
+}
+
+.project-card {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: clip;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: transform var(--dur-fast) var(--ease-settle);
+}
+
+.project-card__photo {
+  object-fit: cover;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.project-card__caption {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+}
+
+.project-card__meta {
+  color: var(--color-mist);
+}
+
+@media (hover: hover) {
+  .project-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .project-card:hover .project-card__photo {
+    transform: scale(1.03);
+  }
+}
+
+@media (min-width: 768px) {
+  .gallery__track {
+    gap: 24px;
+  }
+
+  .gallery__item {
+    width: clamp(300px, 30vw, 420px);
+  }
+
+  .project-card__caption {
+    right: auto;
+    bottom: 16px;
+    left: 16px;
+    max-width: calc(100% - 32px);
+  }
+}
+
+/* Pinned: one screen, and the row is moved by scroll instead of by swiping. */
+.gallery--pinned {
+  display: grid;
+  /* One column no wider than the screen: the long row inside must not stretch it. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+  height: 100svh;
+  padding-block: calc(var(--nav-top) + var(--nav-height) + 40px) 48px;
+  /* The row runs far off to the right; it must not widen the page. */
+  overflow-x: clip;
+}
+
+.gallery--pinned .gallery__viewport {
+  overflow: visible;
+}
+
+.gallery--pinned .gallery__track {
+  height: 100%;
+}
+
+.gallery--pinned .gallery__item {
+  width: auto;
+  height: 100%;
+}
+
+.gallery--pinned .project-card {
+  width: auto;
+  height: 100%;
+}
+
+/* ---------- Process in motion ---------- */
+
+/* Each of these fills at least one screen, so the next section's heading never shows early. */
+.process,
+.compare {
+  display: grid;
+  align-content: center;
+  min-height: 100svh;
+}
+
+.process__strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.process__step {
+  overflow: clip;
+  border-radius: var(--radius-md);
+}
+
+.process__media {
+  /* Every loop is shown at the same 4:5 crop, whatever shape it was cut to. */
+  aspect-ratio: 4 / 5;
+  overflow: clip;
+  background: var(--color-ink-raised);
+}
+
+.process__media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.process__body {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  padding: 12px 14px 16px;
+}
+
+.process__number {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--color-copper-deep);
+  border-radius: 999px;
+  color: var(--color-copper);
+  place-items: center;
+}
+
+.process__title {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.process__text {
+  margin: 2px 0 0;
+  color: var(--color-mist);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+@media (min-width: 768px) {
+  .process__strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .process__body {
+    padding: 16px 18px 20px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .process__strip {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+/* ---------- Before / after ---------- */
+
+.compare__layout {
+  display: grid;
+  gap: 40px;
+}
+
+.compare__frame {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  overflow: clip;
+  border-radius: var(--radius-md);
+  touch-action: pan-y;
+}
+
+.compare__frame img {
+  object-fit: cover;
+}
+
+.compare__before {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--position)) 0 0);
+}
+
+.compare__label {
+  position: absolute;
+  top: 12px;
+  padding: 8px 12px;
+  pointer-events: none;
+}
+
+.compare__label--before {
+  left: 12px;
+}
+
+.compare__label--after {
+  right: 12px;
+}
+
+.compare__handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--position);
+  width: 2px;
+  background: var(--color-copper);
+  transform: translateX(-1px);
+  pointer-events: none;
+}
+
+.compare__handle::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--color-copper);
+  border-radius: 999px;
+  background: var(--color-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e39f71' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center / 22px no-repeat;
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+/* The real control: invisible, covering the picture, so the whole frame is the drag area. */
+.compare__range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+
+.compare__frame:has(.compare__range:focus-visible) {
+  outline: 2px solid var(--color-copper-bright);
+  outline-offset: 3px;
+}
+
+@media (min-width: 1024px) {
+  .compare__layout {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  .compare__text {
+    grid-column: 1 / span 5;
+  }
+
+  .compare__frame {
+    grid-column: 7 / span 5;
+    justify-self: end;
+  }
+}
+
+/* ---------- Contact ---------- */
+
+.contact {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 100svh;
+  padding-block: var(--section-pad) 0;
+}
+
+.contact__layout {
+  display: grid;
+  gap: 40px;
+  align-content: center;
+}
+
+.contact__ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact__address {
+  margin: 24px 0 0;
+  color: var(--color-mist);
+}
+
+.contact__form {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field__label {
+  color: var(--color-paper);
+}
+
+.field__input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid rgba(243, 239, 233, 0.18);
+  border-radius: var(--radius-sm);
+  background: rgba(6, 15, 19, 0.6);
+  color: var(--color-paper);
+  font: inherit;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.field__input--area {
+  min-height: 96px;
+  padding-block: 12px;
+  resize: vertical;
+}
+
+.field__input:focus-visible {
+  border-color: var(--color-copper);
+  outline-offset: 2px;
+}
+
+.field__input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.field__error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 0.9375rem;
+}
+
+.contact__send {
+  justify-self: start;
+}
+
+.contact__note {
+  margin: 0;
+  color: var(--color-mist);
+  font-size: 0.9375rem;
+}
+
+.contact__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  justify-content: space-between;
+  margin-top: 48px;
+  padding-block: 20px calc(20px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(243, 239, 233, 0.1);
+  color: var(--color-slate);
+  font-size: 0.875rem;
+}
+
+.contact__foot p {
+  margin: 0;
+}
+
+@media (max-width: 479px) {
+  .contact__ways,
+  .contact__ways li,
+  .contact__ways .btn,
+  .contact__send {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .contact__layout {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  .contact__text {
+    grid-column: 1 / span 6;
+  }
+
+  .contact__form {
+    grid-column: 8 / span 5;
+    padding: 32px;
+  }
+}
+
+/* ---------- Phone action bar ---------- */
+
+.phone-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 40;
+  padding: 0 12px calc(12px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.phone-bar__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px;
+  pointer-events: auto;
+}
+
+.phone-bar__inner .btn {
+  padding-inline: 12px;
+}
+
+@media (min-width: 768px) {
+  .phone-bar {
+    display: none;
+  }
+}

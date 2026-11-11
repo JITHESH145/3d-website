@@ -1,0 +1,158 @@
+.site-nav {
+  position: fixed;
+  inset: var(--nav-top) 0 auto;
+  z-index: 50;
+  /* Only the bar itself takes clicks; the strip beside it lets the page through. */
+  pointer-events: none;
+}
+
+.site-nav__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: var(--nav-height);
+  padding: 0 8px 0 12px;
+  pointer-events: auto;
+}
+
+/* The glass is its own layer so the hero can fade it in without touching the controls on top of it. */
+.site-nav__glass {
+  position: absolute;
+  inset: 0;
+}
+
+.site-nav__logo,
+.site-nav__call {
+  position: relative;
+}
+
+.site-nav__logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding-right: 8px;
+  text-decoration: none;
+}
+
+.site-nav__mark {
+  width: 36px;
+  height: 36px;
+}
+
+.site-nav__wordmark {
+  width: auto;
+  height: 17px;
+}
+
+@media (min-width: 480px) {
+  .site-nav__wordmark {
+    height: 20px;
+  }
+}
+
+.site-nav__number {
+  display: none;
+}
+
+@media (min-width: 480px) {
+  .site-nav__number {
+    display: inline;
+  }
+}
+
+@media (min-width: 768px) {
+  .site-nav__bar {
+    padding: 0 10px 0 16px;
+  }
+
+  .site-nav__mark {
+    width: 40px;
+    height: 40px;
+  }
+
+  .site-nav__wordmark {
+    height: 22px;
+  }
+}
+
+/* ---------- Section links, and the menu on small screens ---------- */
+
+.site-nav__links {
+  position: relative;
+  display: none;
+  gap: 4px;
+}
+
+.site-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  color: var(--color-mist);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.site-nav__actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.site-nav__menu-button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(243, 239, 233, 0.16);
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-paper);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .site-nav__link:hover {
+    color: var(--color-paper);
+  }
+}
+
+/* A sibling of the bar, not a child: the bar is moved with a transform, and a
+   transformed parent would trap a fixed sheet inside its own box. */
+.site-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  padding-top: calc(var(--nav-top) + var(--nav-height) + 32px);
+  background: var(--color-ink-raised);
+  pointer-events: auto;
+}
+
+.site-menu__inner {
+  display: grid;
+  gap: 4px;
+}
+
+.site-menu__link {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  border-bottom: 1px solid rgba(243, 239, 233, 0.1);
+  color: var(--color-paper);
+  text-decoration: none;
+}
+
+@media (min-width: 1024px) {
+  .site-nav__links {
+    display: flex;
+  }
+
+  .site-nav__menu-button,
+  .site-menu {
+    display: none;
+  }
+}

@@ -1,0 +1,181 @@
+/*
+ * Blueprint to building.
+ *
+ * Default: a plain block (title, a still of the finished house, four stages written
+ * out). `.house--live` is added by script once the WebGL layer is running: the
+ * section becomes one pinned screen with the house drawn behind a single glass card.
+ */
+
+.house {
+  position: relative;
+  padding-block: var(--section-pad);
+}
+
+.house__view {
+  display: none;
+}
+
+.house__inner {
+  display: grid;
+  gap: 32px;
+}
+
+.house__title {
+  max-width: 12ch;
+  margin: 0;
+}
+
+.house__still img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+}
+
+.house__stages {
+  display: grid;
+  gap: 20px;
+  margin: 0;
+  padding: 24px;
+  list-style: none;
+}
+
+.house__stage {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.house__number {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(243, 239, 233, 0.22);
+  border-radius: 999px;
+  color: var(--color-mist);
+  place-items: center;
+}
+
+.house__name {
+  margin: 1px 0 0;
+}
+
+.house__text {
+  max-width: 34em;
+  margin: 6px 0 0;
+  color: var(--color-mist);
+}
+
+@media (min-width: 1024px) {
+  .house__inner {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  .house__title {
+    grid-column: 1 / span 5;
+  }
+
+  .house__stages {
+    grid-column: 1 / span 5;
+    grid-row: 2;
+  }
+
+  .house__still {
+    grid-column: 6 / -1;
+    grid-row: 1 / span 2;
+  }
+}
+
+/* ---------- Live: one pinned screen ---------- */
+
+.house--live {
+  height: 100vh;
+  height: 100svh;
+  padding-block: 0;
+  overflow: clip;
+}
+
+.house--live .house__view {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.house--live .house__still {
+  display: none;
+}
+
+.house--live .house__inner {
+  position: relative;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  /* Phones: room at the foot for the Call and WhatsApp bar, so it never covers the stage card. */
+  padding-block: calc(var(--nav-top) + var(--nav-height) + 24px) calc(92px + env(safe-area-inset-bottom));
+  /* The card and title sit over the drawing; the gaps between them let the pointer through. */
+  pointer-events: none;
+}
+
+.house--live .house__stages {
+  align-self: end;
+  gap: 0;
+  padding: 16px 18px;
+  pointer-events: auto;
+}
+
+/* On a phone the card shows the current stage only; the house needs the room. */
+.house--live .house__stage {
+  display: none;
+}
+
+.house--live .house__stage[data-active="true"] {
+  display: grid;
+}
+
+.house--live .house__stage[data-active="true"] .house__number {
+  border-color: var(--color-copper);
+  background: var(--color-copper);
+  color: var(--color-ink);
+}
+
+@media (min-width: 768px) {
+  .house--live .house__inner {
+    padding-block: calc(var(--nav-top) + var(--nav-height) + 48px) 48px;
+  }
+
+  .house--live .house__stages {
+    gap: 14px;
+    width: min(100%, 420px);
+    padding: 22px 24px;
+  }
+
+  /* With room to spare, all four stages stay listed and the current one opens. */
+  .house--live .house__stage {
+    display: grid;
+  }
+
+  .house--live .house__stage .house__text {
+    display: none;
+  }
+
+  .house--live .house__stage[data-active="true"] .house__text {
+    display: block;
+  }
+
+  .house--live .house__stage:not([data-active="true"]) .house__name {
+    color: var(--color-slate);
+  }
+}
+
+@media (min-width: 1024px) {
+  .house--live .house__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .house--live .house__title,
+  .house--live .house__stages {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}

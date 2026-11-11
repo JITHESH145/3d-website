@@ -1,0 +1,18 @@
+# Raw source material stays on the developer's machine.
+assets/
+logo animation/
+future nest-01.png
+MASTER_PROMPT.md
+
+# Leftovers from an earlier root-level install. The site's dependencies live in web/.
+/package.json
+/package-lock.json
+
+# System and tooling
+.DS_Store
+node_modules/
+.next/
+.env*
+
+# Taste Skill gate state and its screenshots: local tooling only.
+web/.taste-skill/

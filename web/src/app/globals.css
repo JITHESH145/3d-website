@@ -1,0 +1,358 @@
+@import "tailwindcss";
+
+/*
+ * Tokens. DESIGN.md at the repository root is the source of truth for every value
+ * here; change it there first.
+ */
+@theme {
+  --color-ink: #060f13;
+  --color-ink-raised: #0c1620;
+  --color-navy: #0e1329;
+  --color-navy-lit: #182432;
+  --color-copper: #e39f71;
+  --color-copper-bright: #f2bd96;
+  --color-copper-deep: #b87549;
+  --color-paper: #f3efe9;
+  --color-mist: #a9b4bf;
+  --color-slate: #7d8894;
+  --color-danger: #ff9a85;
+  --color-success: #8fd3a8;
+
+  --font-sans: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+
+  --breakpoint-sm: 480px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+
+  --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-in-out: cubic-bezier(0.455, 0.03, 0.515, 0.955);
+  --ease-settle: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Layout */
+  --gutter: 24px;
+  --wrap-max: 1296px;
+  --nav-top: 12px;
+  --nav-height: 60px;
+  --section-pad: clamp(72px, 10vh, 128px);
+
+  /* Motion (CSS-driven feedback only; everything scripted goes through GSAP) */
+  --dur-press: 90ms;
+  --dur-fast: 160ms;
+  --dur-base: 280ms;
+
+  /* Glass */
+  --glass-fill: rgba(14, 19, 41, 0.58);
+  --glass-fill-strong: rgba(9, 14, 26, 0.78);
+  --glass-fill-solid: rgba(12, 22, 32, 0.94);
+  --glass-blur: blur(14px) saturate(1.2);
+  --glass-border: 1px solid rgba(243, 239, 233, 0.1);
+  --glass-edge: inset 0 1px 0 rgba(227, 159, 113, 0.28);
+  --glass-shadow: 0 24px 60px -32px rgba(0, 0, 0, 0.65);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --glass-blur: blur(10px) saturate(1.15);
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 40px;
+    --nav-top: 16px;
+    --nav-height: 64px;
+  }
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --gutter: 72px;
+  }
+}
+
+/* ---------- Base ---------- */
+
+html {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  font-size: 100%;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-color: #2b3947 var(--color-ink);
+  scrollbar-width: thin;
+}
+
+body {
+  min-height: 100svh;
+  overflow-x: clip;
+  font-size: 1.0625rem;
+  font-variation-settings: "wdth" 100;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-copper);
+  color: var(--color-ink);
+}
+
+input,
+textarea {
+  caret-color: var(--color-copper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-copper-bright);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+img,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+/* ---------- Layout ---------- */
+
+/*
+ * The one WebGL canvas: fixed, full-viewport, behind every section. Sections have
+ * no background of their own, so it shows through wherever nothing covers it.
+ */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--wrap-max));
+  margin-inline: auto;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--color-copper);
+  color: var(--color-ink);
+  font-weight: 500;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Type roles ---------- */
+
+.type-display {
+  font-size: clamp(2.5rem, 1.757rem + 3.05vw, 4.5rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  font-variation-settings: "wdth" 108;
+}
+
+.type-statement {
+  font-size: clamp(1.75rem, 1.2rem + 2.3vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  font-variation-settings: "wdth" 106;
+}
+
+.type-headline {
+  font-size: clamp(2rem, 1.44rem + 2.29vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.028em;
+  font-variation-settings: "wdth" 108;
+}
+
+.type-title {
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+  font-variation-settings: "wdth" 104;
+}
+
+.type-body-lg {
+  font-size: clamp(1.125rem, 1.06rem + 0.27vw, 1.25rem);
+  line-height: 1.5;
+}
+
+.type-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+/* The wide voice opens up as the screen does. */
+@media (min-width: 768px) {
+  .type-display {
+    font-variation-settings: "wdth" 118;
+  }
+
+  .type-statement {
+    font-variation-settings: "wdth" 112;
+  }
+
+  .type-headline {
+    font-variation-settings: "wdth" 116;
+  }
+
+  .type-title {
+    font-variation-settings: "wdth" 106;
+  }
+}
+
+/* ---------- Glass ---------- */
+
+/* Solid first: this is what a browser without backdrop-filter gets. */
+.glass {
+  border: var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-fill-solid);
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+}
+
+.glass--on-photo {
+  border-radius: var(--radius-md);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+
+  /* Over a photograph or video the fill is denser, so text keeps its contrast. */
+  .glass--on-photo {
+    background: var(--glass-fill-strong);
+  }
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease-settle),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.btn--primary {
+  background: var(--color-copper);
+  color: var(--color-ink);
+}
+
+.btn--quiet {
+  border-color: rgba(243, 239, 233, 0.16);
+  background: rgba(243, 239, 233, 0.02);
+  color: var(--color-paper);
+}
+
+.btn--compact {
+  min-height: 44px;
+  padding: 0 18px;
+}
+
+@media (hover: hover) {
+  .btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .btn--primary:hover {
+    background: var(--color-copper-bright);
+  }
+
+  .btn--quiet:hover {
+    border-color: rgba(243, 239, 233, 0.34);
+    background: rgba(243, 239, 233, 0.06);
+  }
+}
+
+/* Squash on press: quick in, and the release above settles with a slight overshoot. */
+.btn:active {
+  transform: scale(0.99, 0.97);
+  transition-duration: var(--dur-press);
+  transition-timing-function: var(--ease-out);
+}
+
+.btn--primary:active {
+  background: var(--color-copper-deep);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn:hover,
+  .btn:active {
+    transform: none;
+    transition-duration: 1ms;
+  }
+}
+
+/* ---------- Sections ---------- */
+
+.section {
+  position: relative;
+  padding-block: var(--section-pad);
+}
