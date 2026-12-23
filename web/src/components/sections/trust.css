@@ -1,0 +1,442 @@
+/*
+ * About, reviews and FAQ: the run of sections before the contact footer.
+ * Each sits on its own surface (see "Section surfaces" in globals.css).
+ */
+
+/* ---------- About: figures and the office ---------- */
+
+.about__layout {
+  display: grid;
+  gap: 48px;
+  align-items: center;
+}
+
+.about__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 40px 0 0;
+}
+
+.about__stat {
+  padding: 22px 24px 20px;
+  border-top: 2px solid var(--color-copper-deep);
+  background: rgba(6, 15, 19, 0.04);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+.about__stat dt {
+  color: var(--surface-muted);
+}
+
+.about__stat dd {
+  margin: 6px 0 0;
+  color: var(--color-ink);
+  font-size: clamp(3rem, 2.2rem + 3.4vw, 5rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variation-settings: "wdth" 112;
+}
+
+.about__place {
+  position: relative;
+  display: grid;
+  overflow: clip;
+  border-radius: var(--radius-lg);
+  background: var(--color-ink);
+  color: var(--color-paper);
+  box-shadow: 0 30px 60px -36px rgba(6, 15, 19, 0.55);
+}
+
+/* A quiet, drawn "service area": rings around the office pin, the towns we build in around it. */
+.about__map {
+  position: relative;
+  display: grid;
+  min-height: 240px;
+  place-items: center;
+  background:
+    linear-gradient(rgba(227, 159, 113, 0.07) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(227, 159, 113, 0.07) 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(60% 70% at 50% 45%, rgba(227, 159, 113, 0.18), transparent 70%),
+    #0b1419;
+}
+
+.about__map-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 120px;
+  height: 120px;
+  border: 1px solid rgba(227, 159, 113, 0.35);
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+}
+
+.about__map-ring--2 {
+  width: 210px;
+  height: 210px;
+  border-color: rgba(227, 159, 113, 0.16);
+}
+
+.about__map-pin {
+  position: relative;
+  display: grid;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: var(--color-copper);
+  color: var(--color-ink);
+  place-items: center;
+  box-shadow: 0 0 0 8px rgba(227, 159, 113, 0.18);
+}
+
+.about__towns {
+  position: absolute;
+  inset: auto 16px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  color: var(--color-mist);
+  font-size: 0.8125rem;
+  list-style: none;
+}
+
+.about__card {
+  padding: 24px;
+}
+
+.about__card-label {
+  margin: 0;
+  color: var(--color-copper);
+}
+
+.about__card-place {
+  margin: 6px 0 0;
+}
+
+.about__card-note {
+  margin: 8px 0 0;
+  color: var(--color-mist);
+  font-size: 0.9375rem;
+}
+
+.about__card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+@media (min-width: 1024px) {
+  .about__layout {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 64px;
+  }
+
+  .about__map {
+    min-height: 300px;
+  }
+}
+
+/* ---------- Reviews ---------- */
+
+.stars {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--color-copper);
+}
+
+.reviews__layout {
+  display: grid;
+  gap: 40px;
+}
+
+.reviews__score {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.reviews__average {
+  font-size: clamp(3rem, 2.4rem + 2.4vw, 4.25rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.reviews__score-meta {
+  display: grid;
+  gap: 6px;
+  color: var(--color-mist);
+}
+
+.reviews__write {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  margin-top: 32px;
+  padding: 24px;
+}
+
+.reviews__prompt,
+.reviews__muted {
+  margin: 0;
+  color: var(--color-mist);
+}
+
+.reviews__prompt {
+  color: var(--color-paper);
+}
+
+.reviews__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-copper-bright);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.reviews__google {
+  min-height: 44px;
+}
+
+.reviews__form {
+  display: grid;
+  gap: 18px;
+  width: 100%;
+}
+
+.reviews__rating {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.reviews__stars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.reviews__star {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+  color: var(--color-slate);
+  place-items: center;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-settle);
+}
+
+.reviews__star[data-on="true"] {
+  color: var(--color-copper);
+}
+
+.reviews__star:has(input:focus-visible) {
+  outline: 2px solid var(--color-copper-bright);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) {
+  .reviews__star:hover {
+    transform: scale(1.08);
+  }
+}
+
+.reviews__rating-word {
+  margin-left: 10px;
+  color: var(--color-mist);
+}
+
+.reviews__hint {
+  margin: 4px 0 0;
+  color: var(--color-slate);
+  text-align: right;
+}
+
+.reviews__items {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review {
+  padding: 22px 24px;
+}
+
+.review__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.review__date {
+  color: var(--color-slate);
+}
+
+.review__body {
+  margin: 14px 0 0;
+  white-space: pre-line;
+}
+
+.review__name {
+  margin: 14px 0 0;
+  color: var(--color-copper-bright);
+}
+
+.reviews__empty {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: 32px;
+  border: 1px dashed rgba(243, 239, 233, 0.18);
+  border-radius: var(--radius-lg);
+}
+
+.reviews__empty .stars {
+  color: var(--color-slate);
+}
+
+.reviews__empty-title {
+  margin: 6px 0 0;
+}
+
+@media (min-width: 1024px) {
+  .reviews__layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 64px;
+    align-items: start;
+  }
+
+  .reviews__items {
+    max-height: 70svh;
+    padding-right: 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* ---------- FAQ ---------- */
+
+.faq__layout {
+  display: grid;
+  gap: 40px;
+}
+
+.faq__ask {
+  margin-top: 28px;
+}
+
+.faq__list {
+  display: grid;
+  border-top: 1px solid rgba(243, 239, 233, 0.12);
+}
+
+.faq__item {
+  border-bottom: 1px solid rgba(243, 239, 233, 0.12);
+}
+
+.faq__question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 64px;
+  padding: 18px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq__question::-webkit-details-marker {
+  display: none;
+}
+
+.faq__question:focus-visible {
+  outline-offset: 6px;
+}
+
+/* A plus that turns into a minus. */
+.faq__sign {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(243, 239, 233, 0.2);
+  border-radius: 999px;
+}
+
+.faq__sign::before,
+.faq__sign::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 1.5px;
+  background: var(--color-copper);
+  transform: translate(-50%, -50%);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.faq__sign::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.faq__item[open] .faq__sign::after {
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+
+.faq__answer {
+  max-width: 40em;
+  margin: 0;
+  padding: 0 56px 24px 0;
+  color: var(--color-mist);
+}
+
+/* Opening and closing glide where the browser can animate to an automatic height. */
+@supports (interpolate-size: allow-keywords) {
+  .faq__item {
+    interpolate-size: allow-keywords;
+  }
+
+  .faq__item::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height var(--dur-base) var(--ease-out),
+      content-visibility var(--dur-base) allow-discrete;
+  }
+
+  .faq__item[open]::details-content {
+    height: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  .faq__layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 64px;
+    align-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq__item::details-content,
+  .faq__sign::before,
+  .faq__sign::after,
+  .reviews__star {
+    transition: none;
+  }
+}

@@ -18,20 +18,7 @@ export function Services() {
       if (!root || !contextSafe) return;
 
       const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // Each card's contents settle just after the card itself: overlapping action.
-        gsap.utils.toArray<HTMLElement>("[data-service]", root).forEach((card) => {
-          gsap
-            .timeline({ scrollTrigger: { trigger: card, start: "top 88%", once: true } })
-            .from(card, { y: 28, opacity: 0, duration: motion.dur.reveal, ease: motion.ease.out })
-            .from(
-              card.querySelectorAll("[data-service-part]"),
-              { y: 12, opacity: 0, duration: 0.45, ease: motion.ease.out, stagger: motion.stagger.item },
-              0.12,
-            );
-        });
-      });
-
+      // The cards' entrance is scroll-scrubbed and lives in scroll-style.tsx ([data-rise]).
       // Pointer tilt, for mice and trackpads only. A touch has no hover to lean toward.
       mm.add("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)", () => {
         const cards = gsap.utils.toArray<HTMLElement>("[data-service]", root);
@@ -78,9 +65,10 @@ export function Services() {
   );
 
   return (
-    <section className="section services" id="services" ref={rootRef} aria-labelledby="services-title">
+    <section className="section services" id="services" data-sheet data-tone="midnight" ref={rootRef} aria-labelledby="services-title">
       <div className="wrap">
-        <h2 className="section__title type-headline" id="services-title">
+        <p className="section__kicker">What we do</p>
+        <h2 className="section__title type-headline" id="services-title" data-ink>
           Seven trades, one team
         </h2>
         <p className="section__lead type-body-lg">
@@ -88,7 +76,7 @@ export function Services() {
         </p>
         <ul className="services__grid">
           {services.map((service) => (
-            <li className="services__item" key={service.title} data-lead={service.lead || undefined}>
+            <li className="services__item" key={service.title} data-lead={service.lead || undefined} data-rise>
               <article className="service glass" data-service>
                 <div className="service__photo">
                   <Image

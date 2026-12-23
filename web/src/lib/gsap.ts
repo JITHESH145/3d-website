@@ -5,11 +5,12 @@
  * never from "gsap" directly, so registration cannot be skipped or repeated.
  */
 import gsap from "gsap";
+import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText);
+gsap.registerPlugin(useGSAP, ScrollTrigger, ScrollSmoother, SplitText);
 
 if (typeof window !== "undefined") {
   // Phone browsers resize the viewport every time the address bar slides away.
@@ -29,6 +30,16 @@ export const motion = {
     scrub: "none",
   },
   scrubSmooth: 0.6,
+  /** Seconds the page takes to catch up with the wheel (ScrollSmoother, mouse and trackpad only). */
+  smooth: 0.9,
 } as const;
 
-export { gsap, ScrollTrigger, SplitText, useGSAP };
+/**
+ * The `scrub` value for a scroll-driven animation. Where inertial scrolling is on, the
+ * page position is already eased, so the animation follows it exactly: easing it a
+ * second time makes everything trail behind the wheel. Elsewhere (phones, touch) the
+ * scrub does the easing itself.
+ */
+export const scrubValue = (): true | number => (ScrollSmoother.get() ? true : motion.scrubSmooth);
+
+export { gsap, ScrollSmoother, ScrollTrigger, SplitText, useGSAP };

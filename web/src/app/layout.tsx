@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import { PhoneBar } from "@/components/phone-bar";
+import { Preloader } from "@/components/preloader";
 import { SceneRoot } from "@/components/scene/scene-root";
+import { SylvaBackground } from "@/components/scene/sylva-background";
 import { SiteNav } from "@/components/site-nav";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import { site } from "@/content/site";
 import "./globals.css";
 
@@ -44,6 +47,7 @@ const structuredData = {
   image: `${site.url}/opengraph-image.jpg`,
   logo: `${site.url}/brand/lockup.png`,
   telephone: site.phones.map((phone) => phone.tel),
+  email: site.email ?? undefined,
   areaServed: site.towns.map((town) => ({ "@type": "City", name: town })),
   address: { "@type": "PostalAddress", addressRegion: "Kerala", addressCountry: "IN" },
   knowsAbout: [
@@ -69,9 +73,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a className="skip-link" href="#content">
           Skip to content
         </a>
+        <SmoothScroll />
+        <Preloader />
+        <SylvaBackground />
         <SceneRoot />
         <SiteNav />
-        {children}
+        {/* Everything that scrolls. Fixed things (canvas, nav, phone bar) stay outside it. */}
+        <div id="smooth-wrapper">
+          <div id="smooth-content">{children}</div>
+        </div>
         <PhoneBar />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       </body>

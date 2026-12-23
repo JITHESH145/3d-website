@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Art, Drafting } from "@/components/art";
 import { PhoneIcon, WhatsAppIcon } from "@/components/icons";
 import { primaryPhone, site, whatsappHref } from "@/content/site";
 import "./sections.css";
@@ -12,9 +13,9 @@ type Errors = { name?: string; phone?: string };
 /**
  * Contact, in a footer that fills one screen.
  *
- * TODO(client): there is no email address or form inbox yet, so the form writes the
- * enquiry as a WhatsApp message to the firm's number and opens it for the visitor
- * to send. Swap `send` for a real endpoint when one exists.
+ * The form writes the enquiry as a WhatsApp message to the firm's number and opens
+ * it for the visitor to send; the email address is offered beside it. Swap `send`
+ * for a real endpoint if the firm later wants enquiries in an inbox.
  */
 export function Contact() {
   const [errors, setErrors] = useState<Errors>({});
@@ -44,10 +45,12 @@ export function Contact() {
   };
 
   return (
-    <footer className="contact" id="contact" aria-labelledby="contact-title">
+    <footer className="contact has-art" id="contact" data-sheet data-tone="dusk" aria-labelledby="contact-title">
+      <Drafting />
       <div className="wrap contact__layout">
         <div className="contact__text">
-          <h2 className="section__title type-headline" id="contact-title">
+          <p className="section__kicker">Contact</p>
+          <h2 className="section__title type-headline" id="contact-title" data-ink>
             Call or message Future Nest
           </h2>
           <p className="section__lead type-body-lg">
@@ -78,6 +81,7 @@ export function Contact() {
             ) : null}
           </ul>
           {site.address ? <p className="contact__address">{site.address}</p> : null}
+          <Art name="villa-dusk" className="art--villa-dusk" />
         </div>
 
         <form className="contact__form glass" onSubmit={send} noValidate>

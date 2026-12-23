@@ -47,3 +47,53 @@ export function WhatsAppIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function PinIcon(props: IconProps) {
+  return (
+    <Outline {...props}>
+      <path d="M12 21s-6.75-5.4-6.75-11.25a6.75 6.75 0 0 1 13.5 0C18.75 15.6 12 21 12 21Z" />
+      <circle cx="12" cy="9.75" r="2.5" />
+    </Outline>
+  );
+}
+
+export function MailIcon(props: IconProps) {
+  return (
+    <Outline {...props}>
+      <rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2" />
+      <path d="m4 7 8 6 8-6" />
+    </Outline>
+  );
+}
+
+export function DirectionsIcon(props: IconProps) {
+  return (
+    <Outline {...props}>
+      <path d="M12 2.75 21.25 12 12 21.25 2.75 12Z" />
+      <path d="M9.5 14.25v-2.5a1.5 1.5 0 0 1 1.5-1.5h4m-2-2 2 2-2 2" />
+    </Outline>
+  );
+}
+
+export function ExternalIcon(props: IconProps) {
+  return (
+    <Outline {...props}>
+      <path d="M13.5 4.5h6v6M19.5 4.5l-9 9M17.25 13.5v5.25a1.5 1.5 0 0 1-1.5 1.5h-10.5a1.5 1.5 0 0 1-1.5-1.5V8.25a1.5 1.5 0 0 1 1.5-1.5h5.25" />
+    </Outline>
+  );
+}
+
+/** A filled star, or an outline of one. Decorative: the rating is given in words beside it. */
+export function StarIcon({ filled = true, ...props }: IconProps & { filled?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" {...props}>
+      <path
+        d="m12 2.9 2.78 5.63 6.22.9-4.5 4.39 1.06 6.19L12 17.09l-5.56 2.92 1.06-6.19L3 9.43l6.22-.9Z"
+        fill={filled ? "currentColor" : "none"}
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}

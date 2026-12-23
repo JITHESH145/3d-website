@@ -2,7 +2,7 @@
 
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { stage } from "@/lib/stage";
 
@@ -23,9 +23,14 @@ const ease = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
  * itself eases after the pointer, so it always arrives late and in a curve. Roll
  * follows turn rate, pitch follows climb, and wing beat follows airspeed.
  */
-export function Bird({ phone }: { phone: boolean }) {
+export function Bird({ phone, onReady }: { phone: boolean; onReady?: () => void }) {
   const gltf = useGLTF(MODEL);
   const group = useRef<THREE.Group>(null);
+
+  // The model has arrived and is in the scene: the loading screen is waiting to hear this.
+  useEffect(() => {
+    onReady?.();
+  }, [onReady]);
 
   const rig = useMemo(() => {
     // Brand copper, glassy: low roughness, a clearcoat, slightly see-through.

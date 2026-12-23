@@ -1,0 +1,60 @@
+{
+ "fps": 30,
+ "frames": 1200,
+ "emissiveScale": 3.0,
+ "sun": [
+  -0.6037,
+  0.6428,
+  0.4716
+ ],
+ "stages": [
+  {
+   "id": 1,
+   "name": "Architectural plan",
+   "start": 0,
+   "end": 84
+  },
+  {
+   "id": 2,
+   "name": "Foundation and groundwork",
+   "start": 84,
+   "end": 216
+  },
+  {
+   "id": 3,
+   "name": "Structural frame",
+   "start": 216,
+   "end": 432
+  },
+  {
+   "id": 4,
+   "name": "Walls and roof",
+   "start": 432,
+   "end": 624
+  },
+  {
+   "id": 5,
+   "name": "Glazing and facade",
+   "start": 624,
+   "end": 792
+  },
+  {
+   "id": 6,
+   "name": "Interiors",
+   "start": 792,
+   "end": 948
+  },
+  {
+   "id": 7,
+   "name": "Pool and landscape",
+   "start": 948,
+   "end": 1080
+  },
+  {
+   "id": 8,
+   "name": "Completed villa",
+   "start": 1080,
+   "end": 1200
+  }
+ ]
+}

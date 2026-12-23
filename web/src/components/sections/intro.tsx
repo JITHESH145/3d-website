@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import { useRef } from "react";
 import { site } from "@/content/site";
 import { gsap, motion, SplitText, useGSAP } from "@/lib/gsap";
@@ -28,7 +30,11 @@ export function Intro() {
               duration: 0.9,
               ease: motion.ease.line,
               stagger: motion.stagger.line,
-              scrollTrigger: { trigger: "[data-intro-statement]", start: "top 80%", once: true },
+              scrollTrigger: {
+                trigger: "[data-intro-statement]",
+                start: "top 80%",
+                once: true,
+              },
             }),
         });
         gsap.from("[data-intro-rise]", {
@@ -37,7 +43,11 @@ export function Intro() {
           duration: motion.dur.reveal,
           ease: motion.ease.out,
           stagger: motion.stagger.item,
-          scrollTrigger: { trigger: "[data-intro-rise]", start: "top 88%", once: true },
+          scrollTrigger: {
+            trigger: "[data-intro-rise]",
+            start: "top 88%",
+            once: true,
+          },
         });
       });
     },
@@ -45,18 +55,45 @@ export function Intro() {
   );
 
   return (
-    <section className="section intro" id="intro" ref={rootRef} aria-labelledby="intro-title">
-      <div className="wrap">
-        <h2 className="intro__statement type-statement" id="intro-title" data-intro-statement>
-          We build the house, then we make it home.
-        </h2>
-        <p className="intro__lead type-body-lg" data-intro-rise>
-          The team that pours your foundation also hangs your ceilings, fits your kitchen and builds
-          your staircase. One firm from the first drawing to the day you move in.
-        </p>
-        <p className="intro__towns type-body-lg" data-intro-rise>
-          Building around {site.towns.slice(0, -1).join(", ")} and {site.towns.at(-1)}.
-        </p>
+    <section
+      className="section intro"
+      id="intro"
+      ref={rootRef}
+      aria-labelledby="intro-title"
+    >
+      <div className="wrap intro__layout">
+        <div className="intro__text">
+          <h2
+            className="intro__statement type-statement"
+            id="intro-title"
+            data-intro-statement
+          >
+            We build the house, then we make it home.
+          </h2>
+          <p className="intro__lead type-body-lg" data-intro-rise>
+            The team that pours your foundation also hangs your ceilings, fits
+            your kitchen and builds your staircase. One firm from the first
+            drawing to the day you move in.
+          </p>
+          <p className="intro__towns type-body-lg" data-intro-rise>
+            Building around {site.towns.slice(0, -1).join(", ")} and{" "}
+            {site.towns.at(-1)}.
+          </p>
+        </div>
+        {/* One finished interior beside the promise it illustrates. */}
+        <figure className="intro__photo" data-intro-rise>
+          <Image
+            src="/photos/wood-lined-interior/stair-portal.jpg"
+            alt="A staircase with a timber and glass rail, seen through a timber-clad opening hung with woven pendant lamps"
+            fill
+            sizes="(min-width: 1024px) 30vw, (min-width: 768px) 50vw, 100vw"
+          />
+          <figcaption className="intro__chip glass glass--on-photo type-label">
+            <Link href="/projects/wood-lined-interior" prefetch={false}>
+              Stair and timber portal by Future Nest
+            </Link>
+          </figcaption>
+        </figure>
       </div>
     </section>
   );

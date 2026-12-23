@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import { projects } from "@/content/projects";
-import { gsap, motion, useGSAP } from "@/lib/gsap";
+import { gsap, motion, scrubValue, useGSAP } from "@/lib/gsap";
 import { stage } from "@/lib/stage";
 import "./sections.css";
 
@@ -44,7 +44,7 @@ export function ProjectsGallery() {
             start: "top top",
             end: () => `+=${travel()}`,
             pin: true,
-            scrub: motion.scrubSmooth,
+            scrub: scrubValue(),
             anticipatePin: 1,
             invalidateOnRefresh: true,
             onToggle: (self) => holdFloor(self.isActive),
@@ -61,9 +61,10 @@ export function ProjectsGallery() {
   );
 
   return (
-    <section className="gallery" id="projects" ref={rootRef} aria-labelledby="projects-title">
+    <section className="gallery" id="projects" data-tone="gallery" ref={rootRef} aria-labelledby="projects-title">
       <div className="wrap gallery__head">
-        <h2 className="section__title type-headline" id="projects-title">
+        <p className="section__kicker">Selected work</p>
+        <h2 className="section__title type-headline" id="projects-title" data-ink>
           Selected projects
         </h2>
         <p className="section__lead type-body-lg">Finished homes and fit-outs from our own sites.</p>

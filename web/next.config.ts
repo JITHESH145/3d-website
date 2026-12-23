@@ -15,9 +15,24 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // Basic hardening for every response. (No Content-Security-Policy yet: Google sign-in,
+      // the inline structured data and Next's own scripts would each need allowing.)
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+        ],
+      },
       { source: "/frames/:path*", headers: longLived },
       { source: "/brand/:path*", headers: longLived },
       { source: "/photos/:path*", headers: longLived },
+      // The construction villa (versioned by a query string in house-section.tsx) and its decoder.
+      { source: "/villa/:path*", headers: longLived },
+      { source: "/draco/:path*", headers: longLived },
     ];
   },
   turbopack: {

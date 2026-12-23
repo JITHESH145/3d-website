@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { gsap, motion, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { setFlag, stage, useFlag } from "@/lib/stage";
+import { boot } from "@/lib/boot";
+import { gsap, ScrollSmoother, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { stage } from "@/lib/stage";
+import type { Villa } from "@/vendor/villa/villa-scroll";
 import "./house-section.css";
 
 const STAGES = [
@@ -26,114 +28,157 @@ const STAGES = [
 ];
 
 /**
- * Blueprint to building. The house itself is drawn by scene/house.tsx into the
- * site's shared WebGL canvas, inside the box of `.house__view`. This component owns
- * the scroll timeline that poses it, and the card that names each stage.
+ * The villa animation has eight stages of its own (public/villa/villa_timeline.json).
+ * The card names four, so each of the card's stages covers a run of them: plan;
+ * foundation, frame, walls and roof; glazing and interiors; pool, landscape and the finished villa.
+ */
+const CARD_STAGE_FOR_VILLA_STAGE: Record<number, number> = { 1: 0, 2: 1, 3: 1, 4: 1, 5: 2, 6: 2, 7: 3, 8: 3 };
+
+/** Bump when public/villa/villa.glb is replaced, so browsers drop their cached copy. */
+const VILLA_VERSION = "1";
+
+/** Size of public/renders/villa-complete.png, the still shown where the animation does not run. */
+const VILLA_STILL = { width: 1600, height: 1434 };
+
+type Connection = { saveData?: boolean };
+
+function canUseWebGL2() {
+  try {
+    const probe = document.createElement("canvas");
+    const gl = probe.getContext("webgl2");
+    if (!gl) return false;
+    // The probe must not linger as another context.
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Blueprint to building. The construction animation is the villa from the Blender
+ * package (public/villa, driven by vendor/villa/villa-scroll.js): model, materials,
+ * baked lighting, camera and the whole build in one clip, drawn on its own transparent
+ * canvas inside `.house__view`. This component pins the section, feeds the pin's
+ * progress to the animation, and names the current stage on the card.
  *
- * Without the WebGL layer (reduced motion, a slow device, no WebGL) the section is a
- * plain block: a still of the finished house and the four stages written out.
+ * The villa is loaded while the loading screen is up, which waits for it. Without it
+ * (reduced motion, no WebGL2, data saving, a failed load) the section is a plain
+ * block: a still of the finished villa and the four stages written out.
  */
 export function HouseSection() {
   const rootRef = useRef<HTMLElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
-  const sceneLive = useFlag("sceneLive");
+  const villaRef = useRef<Villa | null>(null);
+  const [live, setLive] = useState(false);
   const [current, setCurrent] = useState(0);
 
-  // Tell the scene where to draw, and build the house only when the section is near.
+  // Load the villa.
   useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    stage.house.el = viewRef.current;
-    const observer = new IntersectionObserver(([entry]) => setFlag("houseNear", entry.isIntersecting), {
-      rootMargin: "100% 0px",
-    });
-    observer.observe(root);
+    const view = viewRef.current;
+    if (!view) return;
+    const nav = navigator as Navigator & { connection?: Connection; deviceMemory?: number };
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      nav.connection?.saveData ||
+      (nav.deviceMemory ?? 8) <= 2 ||
+      !canUseWebGL2()
+    ) {
+      return;
+    }
+
+    const task = boot.task("villa", 4, 15000);
+    let dead = false;
+    let first = 0;
+    let second = 0;
+
+    import("@/vendor/villa/villa-scroll")
+      .then(({ createVillaScroll }) =>
+        createVillaScroll(view, {
+          assetBase: "/villa/",
+          dracoPath: "/draco/",
+          version: VILLA_VERSION,
+          // Inertial scrolling has already eased the scroll position; follow it closely then.
+          damping: ScrollSmoother.get() ? 14 : 7,
+          onLoadProgress: (fraction) => task.progress(fraction * 0.9),
+          onProgress: (_progress, villaStage) => {
+            const index = CARD_STAGE_FOR_VILLA_STAGE[villaStage.id] ?? 0;
+            setCurrent((previous) => (previous === index ? previous : index));
+          },
+        }),
+      )
+      .then((villa) => {
+        if (dead) {
+          villa.dispose();
+          return;
+        }
+        villaRef.current = villa;
+        setLive(true);
+        // The module draws its first frame (and compiles its shaders) on the next frame.
+        first = requestAnimationFrame(() => {
+          second = requestAnimationFrame(() => task.done());
+        });
+      })
+      // Without the villa the section falls back to its still; do not hold the loading screen.
+      .catch(() => task.done());
+
     return () => {
-      observer.disconnect();
-      setFlag("houseNear", false);
-      stage.house.el = null;
+      dead = true;
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+      villaRef.current?.dispose();
+      villaRef.current = null;
+      setLive(false);
     };
   }, []);
 
+  // Pin the section and play the build with the scroll, forwards and back.
   useGSAP(
     () => {
       const root = rootRef.current;
-      if (!root || !sceneLive) return;
+      const villa = villaRef.current;
+      if (!root || !live || !villa) return;
 
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const rig = stage.house.rig;
-        const phone = window.matchMedia("(max-width: 767px)").matches;
-        root.classList.add("house--live");
+      const phone = window.matchMedia("(max-width: 767px)").matches;
+      root.classList.add("house--live");
 
-        // Staging: while the house assembles, the bird steps aside.
-        let holdingFloor = false;
-        const holdFloor = (hold: boolean) => {
-          if (hold === holdingFloor) return;
-          holdingFloor = hold;
-          stage.quiet += hold ? 1 : -1;
-        };
+      // Staging: while the house assembles, the bird steps aside.
+      let holdingFloor = false;
+      const holdFloor = (hold: boolean) => {
+        if (hold === holdingFloor) return;
+        holdingFloor = hold;
+        stage.quiet += hold ? 1 : -1;
+      };
 
-        // One unit of timeline time per stage. Pose to pose: each line is a keyed
-        // channel of the house or of the camera's orbit.
-        const timeline = gsap.timeline({
-          defaults: { ease: motion.ease.inOut },
-          onUpdate: () => {
-            const index = Math.min(STAGES.length - 1, Math.floor(timeline.time()));
-            setCurrent((previous) => (previous === index ? previous : index));
-          },
-          scrollTrigger: {
-            id: "house",
-            trigger: root,
-            start: "top top",
-            end: () => `+=${Math.round(window.innerHeight * (phone ? 2.8 : 3.6))}`,
-            pin: true,
-            scrub: motion.scrubSmooth,
-            anticipatePin: 1,
-            onToggle: (self) => holdFloor(self.isActive),
-          },
-        });
-        timeline
-          // 1. Planning: the plan draws, the massing stands up; a high view coming down.
-          .to(rig, { plan: 1, duration: 0.65, ease: motion.ease.scrub }, 0.05)
-          .to(rig, { outline: 1, duration: 0.4, ease: motion.ease.out }, 0.6)
-          .to(rig, { azimuth: -0.5, height: 11, distance: 25, duration: 1 }, 0)
-          // 2. Structure: the frame, a storey at a time; a quarter orbit down to eye level.
-          .to(rig, { frame1: 1, duration: 0.45, ease: motion.ease.out }, 1.05)
-          .to(rig, { frame2: 1, duration: 0.45, ease: motion.ease.out }, 1.45)
-          .to(rig, { azimuth: 0.45, height: 4.5, distance: 25, duration: 1 }, 1)
-          // 3. Interiors: surfaces and joinery fill in; the camera pushes to the front.
-          .to(rig, { walls: 1, duration: 0.55 }, 2.05)
-          .to(rig, { lines: 0.22, duration: 0.6 }, 2.1)
-          .to(rig, { interior: 1, duration: 0.5 }, 2.2)
-          .to(rig, { azimuth: 0.2, height: 4, distance: 23.5, duration: 1 }, 2)
-          // 4. Handover: the roof seats with a slight overshoot (the one exaggerated
-          //    beat), glass, then lights; the camera pulls back to the whole elevation.
-          .to(rig, { roof: 1, duration: 0.5, ease: "back.out(1.6)" }, 3.05)
-          .to(rig, { lines: 0, duration: 0.4 }, 3.2)
-          .to(rig, { glass: 1, duration: 0.35 }, 3.3)
-          .to(rig, { lights: 1, duration: 0.35 }, 3.5)
-          .to(rig, { azimuth: -0.42, height: 6, distance: 27, duration: 1 }, 3)
-          .to({}, { duration: 0.15 }, 4);
-
-        // This pin is created late, once the WebGL layer has loaded, by which time the
-        // sections below have already measured themselves. Put every trigger back in
-        // page order and measure again, or the pins below land in the wrong place.
-        const reorder = gsap.delayedCall(0, () => {
-          ScrollTrigger.sort();
-          ScrollTrigger.refresh();
-        });
-
-        return () => {
-          reorder.kill();
-          holdFloor(false);
-          root.classList.remove("house--live");
-          // Leaving also changes the page's length for everything below.
-          requestAnimationFrame(() => ScrollTrigger.refresh());
-        };
+      ScrollTrigger.create({
+        id: "house",
+        trigger: root,
+        start: "top top",
+        end: () => `+=${Math.round(window.innerHeight * (phone ? 4 : 4.8))}`,
+        pin: true,
+        anticipatePin: 1,
+        onUpdate: (self) => villa.setProgress(self.progress),
+        onRefresh: (self) => villa.setProgress(self.progress, true),
+        onToggle: (self) => holdFloor(self.isActive),
       });
+
+      // This pin is created once the villa has loaded, by which time the sections below
+      // have already measured themselves. Put every trigger back in page order and
+      // measure again, or the pins below land in the wrong place.
+      const reorder = gsap.delayedCall(0, () => {
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
+      });
+
+      return () => {
+        reorder.kill();
+        holdFloor(false);
+        root.classList.remove("house--live");
+        // Leaving also changes the page's length for everything below.
+        requestAnimationFrame(() => ScrollTrigger.refresh());
+      };
     },
-    { scope: rootRef, dependencies: [sceneLive], revertOnUpdate: true },
+    { scope: rootRef, dependencies: [live], revertOnUpdate: true },
   );
 
   return (
@@ -145,10 +190,10 @@ export function HouseSection() {
         </h2>
         <div className="house__still">
           <Image
-            src="/renders/house-handover.webp"
-            alt="A drawing of a two-storey house with a car porch, a terrace under a pergola and a tall stair window, lit from inside"
-            width={1600}
-            height={1000}
+            src="/renders/villa-complete.png"
+            alt="A finished two-storey villa with full-height glazing, a pool and a planted garden, lit from inside"
+            width={VILLA_STILL.width}
+            height={VILLA_STILL.height}
             sizes="(min-width: 1024px) 62vw, 100vw"
           />
         </div>

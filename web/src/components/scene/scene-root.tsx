@@ -2,9 +2,10 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+import { boot } from "@/lib/boot";
 import { setFlag, stage, useFlag } from "@/lib/stage";
 
-// three.js, the renderer and the bird model stay out of the first load entirely.
+// three.js, the renderer and the bird model are a separate bundle, fetched in parallel with the page.
 const SceneCanvas = dynamic(() => import("./scene-canvas"), { ssr: false });
 
 type Connection = { saveData?: boolean };
@@ -36,19 +37,14 @@ export function SceneRoot() {
     const nav = navigator as Navigator & { connection?: Connection; deviceMemory?: number };
     const constrained = Boolean(nav.connection?.saveData) || (nav.deviceMemory ?? 8) <= 2;
 
-    let idle = 0;
-    let timer = 0;
-    const mount = () => {
+    // Mounted straight away, under the loading screen, which waits for it (lib/boot.ts):
+    // the scene is then already built and warm when the page opens, instead of
+    // arriving, and stalling the scroll, some seconds later.
+    const frame = window.requestAnimationFrame(() => {
       if (reduced.matches || constrained || !canUseWebGL()) return;
+      boot.task("scene", 3, 10000);
       setAllowed(true);
-    };
-    // Wait for the page to finish loading and go quiet, so the hero's frames come first.
-    const whenIdle = () => {
-      if (typeof window.requestIdleCallback === "function") idle = window.requestIdleCallback(mount, { timeout: 2500 });
-      else timer = window.setTimeout(mount, 600);
-    };
-    if (document.readyState === "complete") whenIdle();
-    else window.addEventListener("load", whenIdle, { once: true });
+    });
 
     const onMotionChange = () => setAllowed(!reduced.matches && !constrained && canUseWebGL());
     reduced.addEventListener("change", onMotionChange);
@@ -74,9 +70,7 @@ export function SceneRoot() {
     window.addEventListener("blur", onLeave);
 
     return () => {
-      if (idle) window.cancelIdleCallback?.(idle);
-      window.clearTimeout(timer);
-      window.removeEventListener("load", whenIdle);
+      window.cancelAnimationFrame(frame);
       reduced.removeEventListener("change", onMotionChange);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onMove);

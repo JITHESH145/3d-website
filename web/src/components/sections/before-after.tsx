@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { Art, Drafting } from "@/components/art";
 import { beforeAfter } from "@/content/projects";
 import "./sections.css";
 
@@ -13,16 +14,19 @@ export function BeforeAfter() {
   const [position, setPosition] = useState(50);
 
   return (
-    <section className="section compare" id="before-after" aria-labelledby="compare-title">
+    <section className="section compare has-art" id="before-after" data-sheet data-tone="ember" aria-labelledby="compare-title">
+      <Drafting />
       <div className="wrap compare__layout">
         <div className="compare__text">
-          <h2 className="section__title type-headline" id="compare-title">
+          <p className="section__kicker">Before and after</p>
+          <h2 className="section__title type-headline" id="compare-title" data-ink>
             {beforeAfter.title}
           </h2>
           <p className="section__lead type-body-lg">
             Two frames from our own site reel of one kitchen, taken from different spots. Drag the
             handle: on the left, the old counter and bare walls; on the right, the kitchen we fitted.
           </p>
+          <Art name="kitchen" className="art--kitchen art--fade" />
         </div>
         <div
           className="compare__frame"

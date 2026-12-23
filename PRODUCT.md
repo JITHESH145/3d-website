@@ -87,8 +87,11 @@ projects, process in motion, before/after, contact.
 **Contact details found burned into the firm's own photos and reels** (in use, each still
 to be confirmed by the owner):
 
-- 91886 35580 — shown with a WhatsApp icon; used for call and WhatsApp.
-- 99466 39475 — second number.
+- +91 81292 88387 — the only number (call and WhatsApp), given by the owner on 2026-12-20;
+  it replaced 91886 35580 and 99466 39475.
+- futurenest.in@gmail.com — email, given by the owner on 2026-12-20.
+- 5+ years and 70+ completed projects — figures given by the owner on 2026-12-20.
+- Office location — TODO(client): a marked placeholder (Thrissur) until the owner sends it.
 - `future-nest.in` — printed on recent photos; treated as the canonical domain.
 
 **Open facts — `TODO(client)`**

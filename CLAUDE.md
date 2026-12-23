@@ -96,8 +96,9 @@ rules stand.
 
 Glass is the material of the site, not a gimmick. The nav, service cards, project
 captions, process cards, the before/after label and the contact form sit on
-frosted-glass panels: translucent navy fill, `backdrop-filter` blur, hairline light
-border, faint copper edge highlight.
+frosted-glass panels: translucent navy fill, `backdrop-filter` blur, and a neon-red
+light (added by the user on 2026-11-12): red hairline border, lit top edge, soft halo.
+Copper stays the brand and action colour; red is only light, never text or a primary button.
 
 - Modest blur radii, few stacked layers (heavy blur is slow on mid-range Android).
 - Solid translucent fallback where `backdrop-filter` is unsupported.
@@ -145,7 +146,7 @@ One long home page plus a project detail page. Sections in order:
 
 1. Logo reveal hero — pinned 2D `<canvas>` scrubbing the 119 frames over ~250–300vh.
 2. Intro and numbers — SplitText line reveals.
-3. 3D blueprint-to-building scene — procedural two-storey house, scroll-driven.
+3. 3D blueprint-to-building scene — the Blender construction villa, scroll-driven.
 4. Services — glass cards with restrained CSS 3D pointer tilt.
 5. Selected projects — pinned horizontal gallery; cards open a detail page.
 6. Process in motion — site-progress reels, playing only while in view.
@@ -162,9 +163,10 @@ Decisions the user made on 2026-11-11 (details in `PRODUCT.md`):
 - Positioning: one team from foundation to furnished handover.
 - No identifiable clients: no homeowners, families, ceremony guests or private portraits.
   Site workers at a distance or from behind are fine.
-- Contact details found in the firm's own footage are used and flagged to confirm:
-  91886 35580 (call and WhatsApp), 99466 39475, `future-nest.in`. Email and address are
-  `TODO(client)`.
+- Contact details (updated by the owner on 2026-12-20): +91 81292 88387 for calls and
+  WhatsApp, futurenest.in@gmail.com, 5+ years, 70+ projects. All of them live in
+  `web/src/content/site.ts`. The office location is a marked placeholder and the domain
+  `future-nest.in` still needs confirming.
 - The retired gold "FN" logo and the "Builders & Developers" name never appear.
 
 ## Non-negotiables
@@ -220,8 +222,15 @@ unfinished or unverified.
   Unpin once R3F moves to `THREE.Timer`.
 - Append `?gfx=full` to the address to switch off the frame-rate watch when testing on
   a slow or software renderer.
-- The house is drawn into the shared canvas with a scissor, not with drei's `View`
-  (`View` does not clear a transparent canvas). drei is used only for `useGLTF`.
+- The construction villa (2026-12-19, replaced the procedural house): `public/villa/villa.glb`
+  and `villa_timeline.json`, driven by `src/vendor/villa/villa-scroll.js` (vendored from
+  the user's Blender package; only its default asset path changed), mounted by
+  `house/house-section.tsx` on its own transparent canvas in `.house__view`, a third
+  WebGL context. The section's ScrollTrigger pin feeds `setProgress`; the villa's eight
+  stages map onto the card's four. Draco decoder is served from `public/draco`. It
+  registers a `villa` boot task and does not depend on `lowPower`. Its fallback still is
+  `public/renders/villa-complete.png`, captured from the model. Bump `VILLA_VERSION`
+  when the GLB changes. drei is used only for the bird's `useGLTF`.
 - Inside `useGSAP` with a `scope`, GSAP's selectors (including `gsap.utils.toArray`)
   only see that component. To reach something outside it, such as the nav from the
   hero, ask `document` directly.
@@ -245,10 +254,73 @@ unfinished or unverified.
   the watch mid-capture and shorten the page.
 - Project links on the home page use `prefetch={false}`. Prefetching them preloads the
   project stylesheet, which browsers then log as "preloaded but not used".
-- The loading screen (`.pre` in `hero/logo-reveal.tsx`) lives inside the hero and counts
-  the opening film frames, not a fake timer. It sits at z-index 40, under the nav, so
-  the call button works while it is up; a CSS animation lifts it after 4s if the script
-  never runs; it is `display: none` without scripting or under reduced motion.
+- The loading screen is `components/preloader.tsx` (2026-11-13): fixed, outside the
+  smooth-scroll content, z-index 40 under the nav. It waits for everything registered in
+  `lib/boot.ts` (all film frames, the bird and house scene, the moss background, the
+  font), locks scrolling until then, and opens after 14s regardless. Anything heavy
+  added later must register a `boot.task()` and be built during loading, never on
+  scroll. Each task has its own timeout so one stalled layer cannot hold the page shut.
+  A CSS animation lifts the screen after 6s if the script never runs; it is
+  `display: none` without scripting or under reduced motion.
+- The frame-rate watch starts after the page opens, pauses while `stage.quiet > 0`,
+  drops resolution first, and gives up the bird and moss only after two further samples
+  under 30fps.
+- Scroll-driven timelines take `scrub: scrubValue()` from `lib/gsap.ts`: `true` where
+  ScrollSmoother is on (the page is already eased), `motion.scrubSmooth` elsewhere.
+  Easing both made everything trail the wheel.
+- Glass cards inside a `[data-sheet]` panel have no `backdrop-filter` (too costly while
+  the panel turns over two live canvases). The moss scene draws at half rate while the
+  page scrolls and on phones, with a capped pixel ratio.
+- Scroll style (2026-11-12, after a reference the user supplied): `ScrollSmoother` gives
+  inertial scrolling for mouse and trackpad only (`smooth-scroll.tsx`, rendered first in
+  the layout so it exists before any ScrollTrigger). Everything that scrolls lives in
+  `#smooth-wrapper > #smooth-content`; anything `position: fixed` (canvas, nav, phone
+  bar) must stay outside it, and nothing inside it may be fixed. Scrubbed entrances are
+  in `scroll-style.tsx`, driven by `data-sheet`, `data-rise` and `data-ink`.
+- Sylva background (2026-11-12, user's request): ThreeUI's SylvaHero "living green"
+  moss-root scene runs behind the page from its own source, vendored in
+  `web/src/vendor/sylva/sylva-world.js` (generated from the reference HTML; its header
+  lists the only changes made to it) and mounted by `scene/sylva-background.tsx`. It uses its own canvas and
+  WebGL context, a deliberate exception to the one-context rule, and brings the
+  reference's grey-green ground (`#4a4d44`) with it. Unverified in the browser. The
+  ThreeUI licence must be checked before this source is pushed to a public repository.
+- The zoom film (2026-11-13, user's request): the background behind the whole page is a
+  drone push-in to a house in the jungle, scrubbed by the page's scroll
+  (`web/src/components/scene/zoom-film.ts`, a 2D canvas under the moss canvas). As it
+  zooms, the moss canvas is scaled up and faded out ("the vines left behind") and then
+  stops drawing. Frames are AVIF in `web/public/zoom/desktop` (72 at 1536x864, 6.3MB) and
+  `mobile` (60 at 960x540, 3.3MB), cut with a Swift/AVFoundation script from
+  `logo animation/remove_the_water_mark_93ad91c9_1080p.mp4` (a file the user pointed to
+  on that date; read only, never modified). `hero/frame-store.ts` now loads any film.
+  Frame sizes must have an even height: AVIFs written by macOS with an odd height
+  (1600x899, 1344x755) report their size in Chromium but draw as empty. The moss scene's
+  far ridge is hidden (`hideFar`) at the user's request; it stood across the house.
+  Earlier the same day a modelled 3D house and two still pictures were tried and
+  replaced. The footage is not the firm's own work and its source and licence are
+  unknown: clear it or replace it before launch.
+- The loading screen blocks wheel, touch and scroll keys instead of using
+  `overflow: hidden`: hiding the scrollbar changed the page width while the hero pin was
+  being measured and left the hero 11px narrow. Frames count as loaded on download, not
+  on `image.decode()`, which never resolves in a tab that is not being drawn.
+- Reviews (2026-12-20): Google sign-in (Identity Services in the browser, the ID token
+  verified on the server with `jose`) and Cloudflare D1 reached over its HTTP API, so it
+  works from any host. Code in `web/src/lib/reviews/`, routes in `web/src/app/api/reviews/`,
+  moderation at `/admin/reviews` for `REVIEW_ADMIN_EMAILS`, schema in `web/db/schema.sql`,
+  settings in `web/.env.example`. New reviews wait as `pending`; one review per Google
+  account. Never seed fake reviews. `REVIEWS_DEV_AUTH=1` (development only) allows a fake
+  sign-in and an in-memory store for testing.
+- Section surfaces (2026-12-20): every section after the villa has `data-tone` (its own
+  ground, in `globals.css` "Section surfaces") and opens with a `.section__kicker` label.
+  About is the one light page. Home page order after before/after: About, Reviews, FAQ,
+  then the contact footer.
+- Architectural drawings (2026-12-20, from the user's design handover): copper line
+  drawings in before/after (kitchen), about (villa elevation, stat details, office-card
+  contours), reviews (living room), FAQ (structure) and contact (villa at dusk), plus
+  grain and plaster textures. All original, generated by `web/scripts/art/` into
+  `web/public/art/`, placed by `components/art.tsx` (`<Art>`, `<Drafting>`), styled in
+  `components/art.css`. Decorative: empty alt, `aria-hidden`, no pointer events;
+  `data-draw` reveals them with the scroll. Kitchen and structure are hidden on phones.
+  "Get directions" stays disabled while the office location is a placeholder.
 - Status: all five phases are done. Open items are listed in `PRODUCT.md` ("Open
   facts") and at the end of `DESIGN.md` ("Known gaps").
 

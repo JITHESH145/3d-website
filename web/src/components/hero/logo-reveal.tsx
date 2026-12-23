@@ -1,13 +1,12 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDownIcon, PhoneIcon, WhatsAppIcon } from "@/components/icons";
 import { primaryPhone, site, whatsappHref } from "@/content/site";
-import { gsap, motion, SplitText, useGSAP } from "@/lib/gsap";
+import { boot } from "@/lib/boot";
+import { gsap, motion, scrubValue, SplitText, useGSAP } from "@/lib/gsap";
 import { stage as shared } from "@/lib/stage";
-import { createFrameStore, FRAME_COUNT, type FrameStore } from "./frame-store";
+import { createFrameStore, FRAME_COUNT, type FrameStore, logoFrames } from "./frame-store";
 import "./logo-reveal.css";
 
 /* ---------- The film ---------- */
@@ -149,8 +148,12 @@ export function LogoReveal() {
       let stillFrame: HTMLImageElement | null = null;
       let painted: { image: HTMLImageElement; t: number } | null = null;
 
+      let lastFrame = 0;
       const render = (force = false) => {
         const frame = state.intro + (LAST_FRAME - state.intro) * state.p;
+        // Have the frames just ahead decoded before the scroll reaches them.
+        if (!stillFrame) store?.warm(frame, frame - lastFrame);
+        lastFrame = frame;
         const image = stillFrame ?? store?.nearest(frame) ?? null;
         if (!image) return;
         const t = stillFrame ? 1 : smoothstep(FIT_FROM, FIT_TO, frame);
@@ -212,35 +215,40 @@ export function LogoReveal() {
         const introFrames = INTRO_END / 2 + 1;
         let introLoaded = 0;
 
-        // The loading screen counts the opening frames in, then lifts as the film starts.
-        const pre = root.querySelector<HTMLElement>("[data-pre]");
-        const preFill = root.querySelector<HTMLElement>("[data-pre-fill]");
-        const preCount = root.querySelector<HTMLElement>("[data-pre-count]");
-        const showProgress = (fraction: number) => {
-          if (preFill) gsap.to(preFill, { scaleX: fraction, duration: 0.3, ease: motion.ease.scrub, overwrite: true });
-          if (preCount) preCount.textContent = String(Math.round(fraction * 100));
-        };
+        // The whole film is part of what the loading screen waits for (components/preloader.tsx).
+        // The intro plays once that screen lifts and the opening frames are in.
+        const framesTask = boot.task("frames", 6, 12000);
+        let pageOpen = false;
         let introStarted = false;
+        let introFallback: gsap.core.Tween | null = null;
         const startIntro = () => {
           if (introStarted) return;
           introStarted = true;
-          showProgress(1);
-          if (pre) gsap.to(pre, { autoAlpha: 0, duration: motion.dur.reveal, ease: motion.ease.out, delay: 0.15 });
           intro.play();
         };
-        // Start as soon as the opening frames are in, or after a short wait on a slow line.
-        const introFallback = gsap.delayedCall(1.6, startIntro);
+        const tryIntro = () => {
+          if (pageOpen && introLoaded >= introFrames) startIntro();
+        };
+        const offOpen = boot.whenOpen(() => {
+          pageOpen = true;
+          tryIntro();
+          // If the loading screen gave up waiting on a slow line, do not wait much longer here.
+          if (!introStarted) introFallback = gsap.delayedCall(1.6, startIntro);
+        });
 
-        store = createFrameStore(frameSet, {
+        store = createFrameStore(logoFrames(frameSet), {
           introEnd: INTRO_END,
           lite,
           onFrame: (index) => {
             if (index <= INTRO_END && index % 2 === 0) {
               introLoaded += 1;
-              if (!introStarted) showProgress(Math.min(1, introLoaded / introFrames));
-              if (introLoaded >= introFrames) startIntro();
+              tryIntro();
             }
             render();
+          },
+          onProgress: (settled, total) => {
+            framesTask.progress(settled / total);
+            if (settled >= total) framesTask.done();
           },
         });
 
@@ -318,7 +326,7 @@ export function LogoReveal() {
             start: "top top",
             end: () => `+=${Math.round(window.innerHeight * (phone ? 1.8 : 2.6))}`,
             pin: true,
-            scrub: motion.scrubSmooth,
+            scrub: scrubValue(),
             anticipatePin: 1,
             invalidateOnRefresh: true,
             // A refresh (a resize, or the page changing length when the 3D layer drops
@@ -368,7 +376,8 @@ export function LogoReveal() {
         return () => {
           observer.disconnect();
           content?.removeEventListener("focusin", onFocusIn);
-          introFallback.kill();
+          offOpen();
+          introFallback?.kill();
           store?.stop();
           store = null;
           setSettled(false);
@@ -380,7 +389,7 @@ export function LogoReveal() {
     { scope: rootRef },
   );
 
-  // 2. The settled screen: headline, lead, actions and photograph. Played by time
+  // 2. The settled screen: headline, lead and actions. Played by time
   //    once the scroll passes SETTLE_AT, so it always completes however the page is scrolled.
   useGSAP(
     () => {
@@ -405,15 +414,8 @@ export function LogoReveal() {
             { yPercent: 110, duration: 0.9, ease: motion.ease.line, stagger: motion.stagger.line },
             0,
           )
-          .from("[data-hero-photo]", { yPercent: 100, duration: 1.1, ease: motion.ease.line }, 0.08)
-          .from(
-            "[data-hero-photo-img]",
-            { yPercent: -100, scale: 1.08, duration: 1.1, ease: motion.ease.line },
-            0.08,
-          )
           .from("[data-hero-lead]", { y: 24, opacity: 0 }, 0.22)
-          .from("[data-hero-actions] > *", { y: 16, opacity: 0, stagger: motion.stagger.item }, 0.34)
-          .from("[data-hero-chip]", { y: 12, opacity: 0 }, 0.8);
+          .from("[data-hero-actions] > *", { y: 16, opacity: 0, stagger: motion.stagger.item }, 0.34);
 
         settleRef.current = timeline;
         if (settledRef.current) timeline.progress(1);
@@ -430,23 +432,6 @@ export function LogoReveal() {
 
   return (
     <section className="hero" id="top" ref={rootRef} aria-labelledby="hero-title">
-      {/* The loading screen: the mark, a hairline that fills as the opening frames
-          arrive, and a count. It sits under the nav, so the call button stays usable. */}
-      <div className="pre" data-pre aria-hidden="true">
-        <div className="pre__inner">
-          <Image className="pre__mark" src="/brand/mark.png" alt="" width={88} height={88} preload />
-          <div className="pre__bar">
-            <i data-pre-fill />
-          </div>
-          <div className="pre__meta type-label">
-            <span>Raising the frame</span>
-            <b>
-              <span data-pre-count>0</span>%
-            </b>
-          </div>
-        </div>
-      </div>
-
       <div className="hero__stage" data-hero-stage>
         <div className="hero__film" data-hero-film>
           <canvas
@@ -501,22 +486,6 @@ export function LogoReveal() {
             </div>
           </div>
 
-          <figure className="hero__photo">
-            <div className="hero__photo-mover" data-hero-photo>
-              <Image
-                className="hero__photo-img"
-                src="/photos/wood-lined-interior/stair-portal.jpg"
-                alt="A staircase with a timber and glass rail, seen through a timber-clad opening hung with woven pendant lamps"
-                fill
-                loading="eager"
-                sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw"
-                data-hero-photo-img
-              />
-            </div>
-            <figcaption className="hero__chip glass glass--on-photo type-label" data-hero-chip>
-              <Link href="/projects/wood-lined-interior" prefetch={false}>Stair and timber portal by Future Nest</Link>
-            </figcaption>
-          </figure>
         </div>
       </div>
     </section>

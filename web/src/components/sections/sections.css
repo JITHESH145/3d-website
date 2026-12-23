@@ -43,6 +43,62 @@
   color: var(--color-paper);
 }
 
+.intro__layout {
+  display: grid;
+  gap: 48px;
+}
+
+.intro__photo {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 4 / 5;
+  margin: 0;
+  overflow: clip;
+  border-radius: var(--radius-md);
+}
+
+.intro__photo img {
+  object-fit: cover;
+}
+
+.intro__chip {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  color: var(--color-paper);
+}
+
+.intro__chip a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  text-decoration: none;
+}
+
+/* Wide screens: the photograph stands to the right, small enough that the film behind stays in view. */
+@media (min-width: 1024px) {
+  .intro__layout {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    align-items: center;
+  }
+
+  .intro__text {
+    grid-column: 1 / span 7;
+  }
+
+  .intro__photo {
+    grid-column: 9 / span 4;
+    max-width: none;
+    max-height: 72svh;
+    justify-self: end;
+  }
+}
+
 /* ---------- Services ---------- */
 
 .services__grid {

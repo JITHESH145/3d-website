@@ -1,0 +1,207 @@
+/*
+ * Architectural drawings and drafting marks (components/art.tsx).
+ * Decorative only: below the content, never interactive, faded at their edges.
+ */
+
+.art {
+  display: block;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Any section that carries drawings keeps its content above them. */
+.has-art > .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.has-art {
+  --draft: rgba(227, 159, 113, 0.26);
+  --draft-frame: rgba(227, 159, 113, 0.1);
+}
+
+[data-tone="paper"].has-art {
+  --draft: rgba(176, 100, 60, 0.3);
+  --draft-frame: rgba(176, 100, 60, 0.14);
+}
+
+/* The frame: a hairline inset from the page edge, with a drafting cross in each corner. */
+.drafting {
+  position: absolute;
+  inset: clamp(10px, 1.6vw, 22px);
+  z-index: 0;
+  border: 1px solid var(--draft-frame);
+  border-radius: 20px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--draft), var(--draft)) left 0 top 30px / 56px 1px no-repeat,
+    linear-gradient(var(--draft), var(--draft)) left 30px top 0 / 1px 56px no-repeat,
+    linear-gradient(var(--draft), var(--draft)) right 0 top 30px / 56px 1px no-repeat,
+    linear-gradient(var(--draft), var(--draft)) right 30px top 0 / 1px 56px no-repeat,
+    linear-gradient(var(--draft), var(--draft)) left 0 bottom 30px / 56px 1px no-repeat,
+    linear-gradient(var(--draft), var(--draft)) left 30px bottom 0 / 1px 56px no-repeat,
+    linear-gradient(var(--draft), var(--draft)) right 0 bottom 30px / 56px 1px no-repeat,
+    linear-gradient(var(--draft), var(--draft)) right 30px bottom 0 / 1px 56px no-repeat;
+}
+
+@media (max-width: 767px) {
+  .drafting {
+    inset: 8px;
+    border-radius: 16px;
+  }
+}
+
+/* Soft edges: each drawing melts into its page instead of ending on a line. */
+.art--fade {
+  -webkit-mask-image: radial-gradient(closest-side at 50% 42%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(closest-side at 50% 42%, #000 62%, transparent 100%);
+}
+
+/* ---------- Before and after: the fitted-kitchen sketch under the text ---------- */
+
+.art--kitchen {
+  width: 100%;
+  max-width: 600px;
+  margin: 28px 0 0 -4%;
+}
+
+@media (max-width: 767px) {
+  .art--kitchen {
+    display: none;
+  }
+}
+
+/* ---------- FAQ: the structure, under the introduction ---------- */
+
+.art--structure {
+  width: 100%;
+  max-width: 470px;
+  margin: 36px 0 0 -6%;
+}
+
+@media (max-width: 767px) {
+  .art--structure {
+    display: none;
+  }
+}
+
+/* ---------- Contact: the villa under the ways to reach us ---------- */
+
+.art--villa-dusk {
+  width: 100%;
+  max-width: 640px;
+  margin: 28px 0 0 -3%;
+  -webkit-mask-image: radial-gradient(110% 100% at 50% 42%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(110% 100% at 50% 42%, #000 55%, transparent 100%);
+}
+
+/* ---------- Reviews: the living room, bottom right, under everything ---------- */
+
+.art--living {
+  position: relative;
+  z-index: 0;
+  width: calc(100% + 32px);
+  max-width: none;
+  margin: 24px -16px 0;
+  opacity: 0.9;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%), radial-gradient(90% 100% at 70% 70%, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 30%), radial-gradient(90% 100% at 70% 70%, #000 45%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+@media (min-width: 1024px) {
+  .art--living {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: min(64%, 1000px);
+    margin: 0;
+  }
+
+  /* Room for the drawing under the content. */
+  .reviews.has-art {
+    padding-bottom: calc(var(--section-pad) + 9vw);
+  }
+}
+
+/* ---------- About: the elevation behind the heading, details in the figures ---------- */
+
+.about__text {
+  position: relative;
+}
+
+.about__text > :not(.art) {
+  position: relative;
+  z-index: 1;
+}
+
+.art--villa-ivory {
+  position: absolute;
+  top: -48px;
+  right: -16%;
+  width: 68%;
+  opacity: 0.55;
+  -webkit-mask-image: radial-gradient(80% 90% at 55% 45%, #000 50%, transparent 100%);
+  mask-image: radial-gradient(80% 90% at 55% 45%, #000 50%, transparent 100%);
+}
+
+@media (max-width: 1023px) {
+  .art--villa-ivory {
+    top: -24px;
+    right: -12%;
+    width: 78%;
+    opacity: 0.28;
+  }
+}
+
+.about__stat {
+  position: relative;
+  overflow: clip;
+}
+
+.about__stat > dt,
+.about__stat > dd {
+  position: relative;
+  z-index: 1;
+}
+
+.art--stat {
+  position: absolute;
+  right: 6px;
+  bottom: 0;
+  width: auto;
+  height: 86%;
+  opacity: 0.7;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 35%);
+  mask-image: linear-gradient(to right, transparent, #000 35%);
+}
+
+@media (max-width: 767px) {
+  .art--stat {
+    height: 60%;
+    opacity: 0.4;
+  }
+}
+
+/* The office card's abstract lines: drafting, not a map. */
+.art--contours {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Directions wait for the real office address. */
+.btn--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .btn--disabled:hover {
+    transform: none;
+  }
+}

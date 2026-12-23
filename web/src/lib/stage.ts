@@ -20,32 +20,7 @@ export const stage = {
     /** Where it first appears, in viewport pixels. */
     spawn: null as { x: number; y: number } | null,
   },
-  house: {
-    /** The element whose box the house is drawn into. */
-    el: null as HTMLElement | null,
-    /**
-     * The house's pose. Every value is a channel tweened by the section's scroll
-     * timeline (see house/house-section.tsx) and read by scene/house.tsx.
-     */
-    rig: {
-      plan: 0,
-      outline: 0,
-      frame1: 0,
-      frame2: 0,
-      lines: 1,
-      walls: 0,
-      interior: 0,
-      roof: 0,
-      glass: 0,
-      lights: 0,
-      azimuth: -0.75,
-      height: 17,
-      distance: 27,
-    },
-  },
 };
-
-export type HouseRig = typeof stage.house.rig;
 
 /* ---------- Flags React components subscribe to ---------- */
 
@@ -54,11 +29,9 @@ type Flags = {
   sceneLive: boolean;
   /** The device could not hold a steady frame rate; 3D is switched off for the visit. */
   lowPower: boolean;
-  /** The house section is within a screen of the viewport, so its scene should exist. */
-  houseNear: boolean;
 };
 
-let flags: Flags = { sceneLive: false, lowPower: false, houseNear: false };
+let flags: Flags = { sceneLive: false, lowPower: false };
 const listeners = new Set<() => void>();
 
 export function setFlag<K extends keyof Flags>(key: K, value: Flags[K]) {

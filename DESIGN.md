@@ -209,7 +209,7 @@ One family, two widths: **Archivo** (variable, weight and width axes) through
   the headline holds three lines.
 - Labels are sentence case at 14px, weight 500. No all-caps tracked labels, no mono.
 - Numerals in the numbers row use tabular figures.
-- Headings always name a thing. Buttons are a verb and an object ("Call 91886 35580",
+- Headings always name a thing. Buttons are a verb and an object ("Call +91 81292 88387",
   "See the projects").
 
 Provenance: Taste Skill dealt Source Serif 4 / Libre Franklin first, then Schibsted
@@ -465,7 +465,7 @@ it always completes; it reverses at double speed on the way back up.
 - Headline: three lines rising from masks (0.9s, `expo.out`, 70ms stagger).
 - Photograph: the staircase through the timber portal (set C), uncovered from its foot.
 - Lead, then the two actions (60ms stagger), then the glass caption.
-- Actions: copper **Call 91886 35580** and quiet **Message on WhatsApp**. A projects
+- Actions: copper **Call +91 81292 88387** and quiet **Message on WhatsApp**. A projects
   link was dropped from the hero: for this audience the second action is WhatsApp.
 
 Layouts: desktop is text in columns 1 to 6 and a 4:5 photograph in columns 8 to 12, top
@@ -609,3 +609,35 @@ frames loaded. When they are in (or after 1.6s on a slow line) it fades over
 `dur.reveal` with `ease.out` and the film's load intro starts underneath. Principle:
 staging, and slow out on the lift. Not shown without scripting or under reduced motion;
 a CSS failsafe lifts it at 4s. The nav's call button stays above it.
+
+## Neon red light
+
+Added 2026-11-12 at the user's request; it replaces the copper edge highlight on glass.
+Tokens: `neon` `#ff2b47`, `neon-soft` `#ff6b7d`.
+
+- Glass: border `rgba(255,107,125,.2)`; top edge `inset 0 1px 0 rgba(255,107,125,.6)`
+  with an inner glow; outer halo `0 0 34px -14px rgba(255,43,71,.5)`; a sheen gradient
+  from the top-left corner (13% red fading out by 62%) laid over the navy fill.
+- Layout: each `.section` has a faint red radial wash (13%), alternating left and right,
+  fading out inside the section so no seam shows.
+- Quiet buttons take a red border and tint on hover.
+- Copper remains the brand and action colour (logo, primary buttons, focus ring, loader).
+  Red is light only: never body text, never a primary button. All static; no added blur.
+
+## Scroll style
+
+Added 2026-11-12 at the user's request, modelled on the scroll behaviour of a reference
+page they supplied (inertial scroll, everything tied to scroll position). Built with
+GSAP only; nothing from the reference is used.
+
+- Inertial scroll: `ScrollSmoother`, `smooth: 1.1`, mouse and trackpad only. Touch keeps
+  native scrolling. Off under reduced motion.
+- Sheet (`data-sheet`, a section's content): rises 12vh, un-tilts from 1.5deg about its
+  bottom-left corner and grows from 0.965, scrubbed from the section's top at the bottom
+  of the screen to 45%. Principle: arcs, slow settle via the scroll itself.
+- Rise (`data-rise`, service and process cards): y 56, opacity 0, scale 0.95 to rest,
+  scrubbed from 97% to 72-60% (later columns finish later: overlapping action).
+- Ink (`data-ink`, section headings): words go from 22% to full opacity left to right,
+  scrubbed from 90% to 55%. Opacity only, so the text stays readable to screen readers.
+- Scrub is direct where the smoother runs and 0.6s where it does not (phones).
+- These replace the one-shot card reveal in Services. Pinned sections are unchanged.

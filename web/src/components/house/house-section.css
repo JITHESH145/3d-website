@@ -1,9 +1,10 @@
 /*
  * Blueprint to building.
  *
- * Default: a plain block (title, a still of the finished house, four stages written
- * out). `.house--live` is added by script once the WebGL layer is running: the
- * section becomes one pinned screen with the house drawn behind a single glass card.
+ * Default: a plain block (title, a still of the finished villa, four stages written
+ * out). `.house--live` is added by script once the villa animation has loaded: the
+ * section becomes one pinned screen with the villa's transparent canvas in
+ * `.house__view`, clear of the title and the glass card.
  */
 
 .house {
@@ -97,10 +98,32 @@
   overflow: clip;
 }
 
+/* Phones: between the title and the one-stage card. */
 .house--live .house__view {
   position: absolute;
-  inset: 0;
+  top: calc(var(--nav-top) + var(--nav-height) + 112px);
+  right: 0;
+  bottom: calc(92px + env(safe-area-inset-bottom) + 150px);
+  left: 0;
   display: block;
+}
+
+/* Tablets: the card lists all four stages, so it stands taller. */
+@media (min-width: 768px) {
+  .house--live .house__view {
+    top: calc(var(--nav-top) + var(--nav-height) + 150px);
+    bottom: 300px;
+  }
+}
+
+/* Wide screens: the right of the screen, beside the title and the card. */
+@media (min-width: 1024px) {
+  .house--live .house__view {
+    top: calc(var(--nav-top) + var(--nav-height) + 16px);
+    bottom: 24px;
+    left: 38%;
+    right: var(--gutter);
+  }
 }
 
 .house--live .house__still {

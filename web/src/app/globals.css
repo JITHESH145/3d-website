@@ -15,6 +15,9 @@
   --color-paper: #f3efe9;
   --color-mist: #a9b4bf;
   --color-slate: #7d8894;
+  /* Neon red: the light on the glass and in the room. Never a text or primary button colour. */
+  --color-neon: #ff2b47;
+  --color-neon-soft: #ff6b7d;
   --color-danger: #ff9a85;
   --color-success: #8fd3a8;
 
@@ -54,9 +57,12 @@
   --glass-fill-strong: rgba(9, 14, 26, 0.78);
   --glass-fill-solid: rgba(12, 22, 32, 0.94);
   --glass-blur: blur(14px) saturate(1.2);
-  --glass-border: 1px solid rgba(243, 239, 233, 0.1);
-  --glass-edge: inset 0 1px 0 rgba(227, 159, 113, 0.28);
-  --glass-shadow: 0 24px 60px -32px rgba(0, 0, 0, 0.65);
+  --glass-border: 1px solid rgba(255, 107, 125, 0.2);
+  /* A lit red top edge, then a soft halo, as if a neon tube sat just behind the pane. */
+  --glass-edge: inset 0 1px 0 rgba(255, 107, 125, 0.6), inset 0 0 28px -18px rgba(255, 43, 71, 0.55);
+  --glass-shadow: 0 0 34px -14px rgba(255, 43, 71, 0.5), 0 24px 60px -32px rgba(0, 0, 0, 0.65);
+  /* The red light falling across the pane from its top-left corner. */
+  --glass-sheen: linear-gradient(135deg, rgba(255, 43, 71, 0.13), rgba(255, 43, 71, 0.03) 38%, transparent 62%);
 }
 
 @media (max-width: 767px) {
@@ -254,7 +260,7 @@ main {
 .glass {
   border: var(--glass-border);
   border-radius: var(--radius-lg);
-  background: var(--glass-fill-solid);
+  background: var(--glass-sheen), var(--glass-fill-solid);
   box-shadow: var(--glass-edge), var(--glass-shadow);
 }
 
@@ -264,14 +270,14 @@ main {
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass {
-    background: var(--glass-fill);
+    background: var(--glass-sheen), var(--glass-fill);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
   }
 
   /* Over a photograph or video the fill is denser, so text keeps its contrast. */
   .glass--on-photo {
-    background: var(--glass-fill-strong);
+    background: var(--glass-sheen), var(--glass-fill-strong);
   }
 }
 
@@ -325,8 +331,8 @@ main {
   }
 
   .btn--quiet:hover {
-    border-color: rgba(243, 239, 233, 0.34);
-    background: rgba(243, 239, 233, 0.06);
+    border-color: rgba(255, 107, 125, 0.6);
+    background: rgba(255, 43, 71, 0.08);
   }
 }
 
@@ -355,4 +361,161 @@ main {
 .section {
   position: relative;
   padding-block: var(--section-pad);
+}
+
+/*
+ * Room light: a wide, faint neon-red wash behind each section, alternating sides,
+ * fading to nothing well inside the section so there is never a seam between two.
+ */
+.section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(60% 46% at 0% 42%, rgba(255, 43, 71, 0.13), transparent 70%);
+  pointer-events: none;
+}
+
+.section:nth-of-type(even)::before {
+  background: radial-gradient(60% 46% at 100% 58%, rgba(255, 43, 71, 0.13), transparent 70%);
+}
+
+/*
+ * A section that moves like a page (see scroll-style.tsx): a rounded panel with its
+ * own ground, so its edges read against the page while it tilts in and out.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-sheet] {
+    border-radius: 28px;
+    box-shadow: inset 0 0 0 1px rgba(255, 107, 125, 0.12);
+  }
+
+  /* A strip of the film between two pages, so each one reads as its own. */
+  [data-sheet] + [data-sheet] {
+    margin-top: clamp(20px, 5vh, 56px);
+  }
+
+  /*
+   * Cards inside a moving panel are not frosted live. The panel already has its own
+   * near-solid ground, so a blur behind each card changes very little to look at,
+   * but it has to be recomputed for every card on every frame the panel turns or
+   * the canvases behind it redraw. Labels on photographs keep theirs.
+   */
+  [data-sheet] .glass:not(.glass--on-photo) {
+    background: var(--glass-sheen), var(--glass-fill-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------- Section surfaces ----------
+ *
+ * The film sections (hero, intro, the villa) sit on the moving background. Every
+ * section after them has a ground of its own, set by data-tone: a deep tint with
+ * one soft light, so each reads as a separate page with a clear top and foot while
+ * the palette stays the same family. The one light page (about) breaks the run
+ * before the reviews, the questions and the contact form.
+ */
+
+[data-tone] {
+  --surface-muted: var(--color-mist);
+  background-color: var(--surface, #0a121b);
+  /* Grain on top, then the page's own light, then a faint lift at its head. */
+  background-image:
+    var(--surface-texture, url("/art/grain.png")),
+    var(--surface-light, none),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 30%);
+  background-size: 180px, auto, auto;
+}
+
+[data-tone="midnight"] {
+  --surface: #0b1320;
+  --surface-light: radial-gradient(70% 55% at 0% 0%, rgba(227, 159, 113, 0.1), transparent 70%);
+}
+
+[data-tone="gallery"] {
+  --surface: #070c10;
+  --surface-light: radial-gradient(80% 60% at 100% 100%, rgba(255, 43, 71, 0.08), transparent 70%);
+}
+
+[data-tone="forest"] {
+  --surface: #0a1512;
+  --surface-light: radial-gradient(70% 60% at 100% 0%, rgba(126, 170, 120, 0.12), transparent 70%);
+}
+
+/* Matte espresso plaster, with two soft pools of light. */
+[data-tone="ember"] {
+  --surface: #17110d;
+  --surface-texture: url("/art/grain.png"), url("/art/plaster.png");
+  background-size: 180px, 640px, auto, auto, auto;
+  --surface-light:
+    radial-gradient(50% 55% at 22% 78%, rgba(227, 159, 113, 0.16), transparent 70%),
+    radial-gradient(45% 50% at 85% 20%, rgba(227, 159, 113, 0.08), transparent 70%);
+}
+
+[data-tone="paper"] {
+  --surface: #efe9e1;
+  --surface-texture: url("/art/grain.png"), url("/art/plaster.png");
+  background-size: 180px, 640px, auto, auto;
+  --surface-muted: #59626b;
+  --surface-light: radial-gradient(70% 60% at 100% 0%, rgba(227, 159, 113, 0.16), transparent 70%);
+  color: var(--color-ink);
+}
+
+[data-tone="navy"] {
+  --surface: #0e1529;
+  --surface-light: radial-gradient(60% 55% at 0% 100%, rgba(255, 43, 71, 0.08), transparent 70%);
+}
+
+[data-tone="ink"] {
+  --surface: #080d10;
+  --surface-light: radial-gradient(60% 50% at 100% 50%, rgba(227, 159, 113, 0.08), transparent 70%);
+}
+
+[data-tone="dusk"] {
+  --surface: #0d0d14;
+  --surface-light: radial-gradient(80% 60% at 50% 120%, rgba(227, 159, 113, 0.16), transparent 70%);
+}
+
+/* The room-light wash is for dark pages only. */
+[data-tone="paper"]::before {
+  content: none;
+}
+
+/* Text and controls on the light page. */
+[data-tone="paper"] .section__lead {
+  color: var(--surface-muted);
+}
+
+[data-tone="paper"] .section__kicker {
+  color: var(--color-copper-deep);
+}
+
+[data-tone="paper"] ::selection {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+[data-tone="paper"] :focus-visible {
+  outline-color: var(--color-copper-deep);
+}
+
+/* Every page opens with a short label, so where one ends and the next begins is never in doubt. */
+.section__kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 20px;
+  color: var(--color-copper);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.section__kicker::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: currentColor;
 }

@@ -16,3 +16,4 @@ node_modules/
 
 # Taste Skill gate state and its screenshots: local tooling only.
 web/.taste-skill/
+!.env.example

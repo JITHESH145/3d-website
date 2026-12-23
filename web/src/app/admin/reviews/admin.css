@@ -1,0 +1,61 @@
+.admin {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  padding-block: calc(var(--nav-top) + var(--nav-height) + 48px) 64px;
+}
+
+.admin__signin form {
+  display: grid;
+  gap: 12px;
+  max-width: 360px;
+}
+
+.admin__who,
+.admin__signin {
+  margin-top: 24px;
+  color: var(--color-mist);
+}
+
+.admin__link {
+  border: 0;
+  background: none;
+  color: var(--color-copper-bright);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.admin__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0;
+}
+
+.admin__list {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin__item {
+  padding: 20px;
+}
+
+.admin__meta {
+  margin: 0;
+  color: var(--color-mist);
+}
+
+.admin__body {
+  margin: 12px 0 16px;
+  white-space: pre-line;
+}
+
+.admin__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

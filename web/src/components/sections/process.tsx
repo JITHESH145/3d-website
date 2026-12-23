@@ -39,15 +39,16 @@ export function Process() {
   }, []);
 
   return (
-    <section className="section process" id="process" ref={rootRef} aria-labelledby="process-title">
+    <section className="section process" id="process" data-sheet data-tone="forest" ref={rootRef} aria-labelledby="process-title">
       <div className="wrap">
-        <h2 className="section__title type-headline" id="process-title">
+        <p className="section__kicker">On site</p>
+        <h2 className="section__title type-headline" id="process-title" data-ink>
           Site progress, from foundation to finish
         </h2>
         <p className="section__lead type-body-lg">Filmed on our own sites around Thrissur district.</p>
         <ol className="process__strip">
           {processSteps.map((step, index) => (
-            <li className="process__step glass" key={step.title}>
+            <li className="process__step glass" key={step.title} data-rise>
               <div className="process__media">
                 <video
                   src={step.loop.src}
