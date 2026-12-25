@@ -361,17 +361,35 @@ changes must get a new file name, or returning visitors keep the old one.
 
 ## 9. After (measured by lead on the deployed build)
 
-| | Desktop 1440x900, no throttling | Phone 390x844, slow 4G 1.6 Mbps/150 ms + CPU 4x |
+Live site, release `8433a5d`, the same script and machine as section 2, 2026-12-26.
+
+| | Desktop 1440x900, no throttling (3 runs, median) | Phone 390x844, slow 4G 1.6 Mbps/150 ms + CPU 4x (2 runs) |
 |---|---|---|
-| FCP / LCP as Chrome reports it | | |
-| **Loading screen gone, page usable** | | |
-| Network idle | | |
-| CLS | | |
-| Total blocking time | | |
-| Transfer: JS / CSS / fonts | | |
-| Transfer: logo frames | | |
-| Transfer: other images | | |
-| Transfer: 3D model | | |
-| Requests | | |
-| JS heap after load | | |
-| Scrolling fps (hero / house / below) | | |
+| FCP / LCP as Chrome reports it | 1384 ms / 1384 ms (runs: 1340, 1824, 1384) | 1236 ms / 1236 ms (runs: 1236, 880) |
+| **Loading screen gone, page usable** | **2.8 s** (runs: 2.8, 2.2, 3.8) | **5.6 s** (runs: 5.6, 5.2) |
+| Network idle | 14.3 s (runs: 14.3, 9.1, 21.6) | 39.9 s |
+| CLS | 0 | 0 |
+| Total blocking time | 253 ms | 364 ms |
+| Time to first byte | 893 ms | 562 ms |
+| Transfer: JS / CSS / fonts | 497 KB / 21 KB / 88 KB | 497 / 21 / 88 KB |
+| Transfer: logo frames | 4770 KB | 1984 KB |
+| Transfer: other images | 477 KB | 360 KB |
+| Transfer: 3D model | 4304 KB | 4304 KB |
+| Requests | 163 | 162 |
+| JS heap after load | 43 MB | 31 MB |
+| Scrolling fps (hero / house / below) | 59.0 / 59.3 / 60.0, worst frames 67 / 50 / 17 ms | not measured |
+
+What the comparison with section 2 says, and does not say:
+
+- The loading screen lifts in half the time on the desktop (5.5 s to 2.8 s) and in about a
+  quarter on the phone profile (20.7 s to 5.6 s). The page is usable from then on.
+- Desktop FCP/LCP is **worse** in this run (628 ms to 1384 ms). The first byte took 893 ms
+  against 221 ms in the baseline. Eight plain requests afterwards took 270 to 610 ms. The
+  cause is not established: measure again on another day before drawing a conclusion.
+- Network idle is later on the desktop on purpose: the model and the finer frames arrive
+  after the page opens.
+- Total blocking time rose (172 to 253 ms on the desktop, 352 to 364 ms on the phone
+  profile): work that used to run behind the loading screen now runs after it.
+- The worst frame in the lower sections fell from 267 ms to 17 ms (the memory fix in the
+  sheet poses).
+- INP was not measured. These are lab numbers from one machine.
