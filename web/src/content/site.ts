@@ -18,8 +18,15 @@ export type Phone = {
 export const site = {
   name: "Future Nest Builders & Interiors",
   shortName: "Future Nest",
-  // TODO(client): confirm future-nest.in is owned and is the launch domain.
-  url: "https://future-nest.in",
+  /**
+   * Where the site really lives. Share pictures, the sitemap and the address search
+   * engines are told to index are all built from this, so it must be an address that
+   * works. The planned domain, future-nest.in, was not registered when checked on
+   * 2026-12-26, so this is the Cloudflare address for now.
+   * TODO(client): once the domain is bought and connected, set NEXT_PUBLIC_SITE_URL in
+   * Cloudflare's build variables (or change the address below) and deploy again.
+   */
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://3d-website.jitheshps559.workers.dev").replace(/\/+$/, ""),
   phones: [{ label: "+91 81292 88387", tel: "+918129288387", whatsapp: "918129288387" }] satisfies Phone[],
   email: "futurenest.in@gmail.com" as string | null,
   // TODO(client): opening hours.
