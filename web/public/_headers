@@ -11,7 +11,7 @@
 /frames/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
 
-/zoom/*
+/backdrop/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
 
 /brand/*

@@ -1,0 +1,42 @@
+.backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 100%;
+  /* The tallest the screen gets, so a phone's address bar sliding away never resizes the picture. */
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  background: var(--color-ink);
+  pointer-events: none;
+}
+
+.backdrop__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 60%;
+}
+
+/* The shade that keeps light text readable. Phones: text runs the full width, so it is even. */
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 14, 12, 0.62) 0%, rgba(8, 14, 12, 0.5) 50%, rgba(8, 14, 12, 0.56) 100%);
+}
+
+/* Wide screens: text keeps to the left, so the shade sits there and the house stays bright. */
+@media (min-width: 1024px) {
+  /* Whatever width is spare is trimmed from the right, which moves the house away from the text. */
+  .backdrop__img {
+    object-position: 0% 60%;
+  }
+
+  .backdrop::after {
+    background:
+      linear-gradient(90deg, rgba(8, 14, 12, 0.7) 0%, rgba(8, 14, 12, 0.5) 32%, rgba(8, 14, 12, 0) 58%),
+      linear-gradient(180deg, rgba(8, 14, 12, 0.42) 0%, rgba(8, 14, 12, 0.18) 45%, rgba(8, 14, 12, 0.34) 100%);
+  }
+}

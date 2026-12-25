@@ -28,6 +28,7 @@ const nextConfig: NextConfig = {
         ],
       },
       { source: "/frames/:path*", headers: longLived },
+      { source: "/backdrop/:path*", headers: longLived },
       { source: "/brand/:path*", headers: longLived },
       { source: "/photos/:path*", headers: longLived },
       // The construction villa (versioned by a query string in house-section.tsx) and its decoder.

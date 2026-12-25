@@ -1,7 +1,7 @@
 .founder__layout {
   display: grid;
-  gap: 40px;
-  align-items: center;
+  gap: 32px;
+  align-items: end;
 }
 
 .founder__photo {
@@ -16,80 +16,51 @@
   object-fit: cover;
 }
 
-.founder__message {
-  max-width: 34em;
-  margin: 20px 0 0;
-  color: var(--color-mist);
-  white-space: pre-line;
-}
-
-.founder__who {
-  display: grid;
-  gap: 4px;
-  margin: 28px 0 0;
-}
-
 .founder__name {
-  color: var(--color-copper-bright);
+  margin: 0;
+  color: var(--color-paper);
+  font-size: clamp(3.75rem, 1.6rem + 8.4vw, 10rem);
+  font-weight: 340;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  font-variation-settings: "wdth" 112;
 }
 
 .founder__role {
-  color: var(--color-paper);
+  margin: 20px 0 0;
+  color: var(--color-copper);
 }
 
-.founder__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 24px;
-}
-
-.founder__stats {
-  display: flex;
-  gap: 48px;
-  margin: 36px 0 0;
-  padding-top: 24px;
-  border-top: 1px solid rgba(243, 239, 233, 0.12);
-}
-
-/* The figure reads first; the label stays first in the markup for screen readers. */
-.founder__stats > div {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 4px;
-}
-
-.founder__stats dt {
+.founder__message {
+  max-width: 24em;
+  margin: 28px 0 0;
   color: var(--color-mist);
-}
-
-.founder__stats dd {
-  margin: 0;
-  font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-
-@media (max-width: 479px) {
-  .founder__actions .btn {
-    width: 100%;
-  }
+  font-size: clamp(1.25rem, 1.05rem + 0.85vw, 1.75rem);
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+  white-space: pre-line;
 }
 
 @media (min-width: 768px) {
   .founder__layout {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(32px, 5vw, 80px);
+  }
+
+  .founder__photo {
+    width: 100%;
+    max-height: 80svh;
+  }
+
+  .founder__text {
+    padding-bottom: 8px;
   }
 }
 
 @media (min-width: 1024px) {
-  .founder__layout {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-    gap: 72px;
-  }
-
-  .founder__photo {
-    max-height: 74svh;
-    width: 100%;
+  .founder {
+    display: grid;
+    min-height: 100svh;
+    align-content: center;
   }
 }

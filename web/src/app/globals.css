@@ -45,7 +45,7 @@
   --wrap-max: 1296px;
   --nav-top: 12px;
   --nav-height: 60px;
-  --section-pad: clamp(72px, 10vh, 128px);
+  --section-pad: clamp(80px, 11vh, 150px);
 
   /* Motion (CSS-driven feedback only; everything scripted goes through GSAP) */
   --dur-press: 90ms;
@@ -57,12 +57,11 @@
   --glass-fill-strong: rgba(9, 14, 26, 0.78);
   --glass-fill-solid: rgba(12, 22, 32, 0.94);
   --glass-blur: blur(14px) saturate(1.2);
-  --glass-border: 1px solid rgba(255, 107, 125, 0.2);
-  /* A lit red top edge, then a soft halo, as if a neon tube sat just behind the pane. */
-  --glass-edge: inset 0 1px 0 rgba(255, 107, 125, 0.6), inset 0 0 28px -18px rgba(255, 43, 71, 0.55);
-  --glass-shadow: 0 0 34px -14px rgba(255, 43, 71, 0.5), 0 24px 60px -32px rgba(0, 0, 0, 0.65);
-  /* The red light falling across the pane from its top-left corner. */
-  --glass-sheen: linear-gradient(135deg, rgba(255, 43, 71, 0.13), rgba(255, 43, 71, 0.03) 38%, transparent 62%);
+  /* A warm hairline and a lit top edge, with only a breath of the red light left in it. */
+  --glass-border: 1px solid rgba(243, 226, 214, 0.13);
+  --glass-edge: inset 0 1px 0 rgba(255, 190, 170, 0.26);
+  --glass-shadow: 0 0 40px -22px rgba(255, 43, 71, 0.38), 0 24px 60px -32px rgba(0, 0, 0, 0.7);
+  --glass-sheen: linear-gradient(135deg, rgba(255, 120, 100, 0.07), transparent 46%);
 }
 
 @media (max-width: 767px) {
@@ -141,17 +140,6 @@ canvas {
 
 /* ---------- Layout ---------- */
 
-/*
- * The one WebGL canvas: fixed, full-viewport, behind every section. Sections have
- * no background of their own, so it shows through wherever nothing covers it.
- */
-.scene {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
 main {
   position: relative;
   z-index: 1;
@@ -160,6 +148,12 @@ main {
 .wrap {
   width: min(100% - 2 * var(--gutter), var(--wrap-max));
   margin-inline: auto;
+}
+
+/* Text that sits straight on the background picture, and the bar above it: it keeps to the
+   left of the screen on large monitors instead of moving in over the house. */
+.wrap--wide {
+  --wrap-max: 1760px;
 }
 
 .skip-link {
@@ -192,27 +186,28 @@ main {
 /* ---------- Type roles ---------- */
 
 .type-display {
-  font-size: clamp(2.5rem, 1.757rem + 3.05vw, 4.5rem);
-  font-weight: 400;
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-  font-variation-settings: "wdth" 108;
+  font-size: clamp(2.5rem, 1.5rem + 3.9vw, 5.25rem);
+  font-weight: 360;
+  line-height: 1;
+  letter-spacing: -0.028em;
+  font-variation-settings: "wdth" 106;
 }
 
 .type-statement {
   font-size: clamp(1.75rem, 1.2rem + 2.3vw, 3.25rem);
-  font-weight: 400;
+  font-weight: 360;
   line-height: 1.12;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.028em;
   font-variation-settings: "wdth" 106;
 }
 
 .type-headline {
-  font-size: clamp(2rem, 1.44rem + 2.29vw, 3.5rem);
-  font-weight: 400;
-  line-height: 1.05;
-  letter-spacing: -0.028em;
-  font-variation-settings: "wdth" 108;
+  font-size: clamp(2.5rem, 1.6rem + 3.7vw, 5.5rem);
+  font-weight: 340;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  font-variation-settings: "wdth" 106;
+  text-wrap: balance;
 }
 
 .type-title {
@@ -238,7 +233,8 @@ main {
 /* The wide voice opens up as the screen does. */
 @media (min-width: 768px) {
   .type-display {
-    font-variation-settings: "wdth" 118;
+    letter-spacing: -0.038em;
+    font-variation-settings: "wdth" 112;
   }
 
   .type-statement {
@@ -246,7 +242,8 @@ main {
   }
 
   .type-headline {
-    font-variation-settings: "wdth" 116;
+    letter-spacing: -0.042em;
+    font-variation-settings: "wdth" 110;
   }
 
   .type-title {
@@ -289,9 +286,9 @@ main {
   justify-content: center;
   gap: 10px;
   min-height: 48px;
-  padding: 0 24px;
+  padding: 0 26px;
   border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: 999px;
   font-size: 0.9375rem;
   font-weight: 500;
   line-height: 1;
@@ -331,8 +328,8 @@ main {
   }
 
   .btn--quiet:hover {
-    border-color: rgba(255, 107, 125, 0.6);
-    background: rgba(255, 43, 71, 0.08);
+    border-color: rgba(243, 239, 233, 0.42);
+    background: rgba(243, 239, 233, 0.08);
   }
 }
 
@@ -364,30 +361,13 @@ main {
 }
 
 /*
- * Room light: a wide, faint neon-red wash behind each section, alternating sides,
- * fading to nothing well inside the section so there is never a seam between two.
- */
-.section::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(60% 46% at 0% 42%, rgba(255, 43, 71, 0.13), transparent 70%);
-  pointer-events: none;
-}
-
-.section:nth-of-type(even)::before {
-  background: radial-gradient(60% 46% at 100% 58%, rgba(255, 43, 71, 0.13), transparent 70%);
-}
-
-/*
  * A section that moves like a page (see scroll-style.tsx): a rounded panel with its
  * own ground, so its edges read against the page while it tilts in and out.
  */
 @media (prefers-reduced-motion: no-preference) {
   [data-sheet] {
     border-radius: 28px;
-    box-shadow: inset 0 0 0 1px rgba(255, 107, 125, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(243, 226, 214, 0.07);
   }
 
   /* A strip of the film between two pages, so each one reads as its own. */
@@ -410,7 +390,7 @@ main {
 
 /* ---------- Section surfaces ----------
  *
- * The film sections (hero, intro, the villa) sit on the moving background. Every
+ * The opening sections (hero, intro, the villa) sit on the background picture. Every
  * section after them has a ground of its own, set by data-tone: a deep tint with
  * one soft light, so each reads as a separate page with a clear top and foot while
  * the palette stays the same family. The one light page (about) breaks the run
@@ -428,29 +408,20 @@ main {
   background-size: 180px, auto, auto;
 }
 
-[data-tone="midnight"] {
-  --surface: #0b1320;
-  --surface-light: radial-gradient(70% 55% at 0% 0%, rgba(227, 159, 113, 0.1), transparent 70%);
+/*
+ * One family of near-blacks, a shade apart, so the photographs bring the colour. The
+ * warm plaster (umber) and the light page (paper) are the only two that step out of it.
+ */
+[data-tone="raised"] {
+  --surface: #0b1216;
+  --surface-light: radial-gradient(70% 60% at 100% 0%, rgba(227, 159, 113, 0.07), transparent 70%);
 }
 
-[data-tone="gallery"] {
-  --surface: #070c10;
-  --surface-light: radial-gradient(80% 60% at 100% 100%, rgba(255, 43, 71, 0.08), transparent 70%);
-}
-
-[data-tone="forest"] {
-  --surface: #0a1512;
-  --surface-light: radial-gradient(70% 60% at 100% 0%, rgba(126, 170, 120, 0.12), transparent 70%);
-}
-
-/* Matte espresso plaster, with two soft pools of light. */
-[data-tone="ember"] {
-  --surface: #17110d;
+[data-tone="umber"] {
+  --surface: #15100d;
   --surface-texture: url("/art/grain.png"), url("/art/plaster.png");
-  background-size: 180px, 640px, auto, auto, auto;
-  --surface-light:
-    radial-gradient(50% 55% at 22% 78%, rgba(227, 159, 113, 0.16), transparent 70%),
-    radial-gradient(45% 50% at 85% 20%, rgba(227, 159, 113, 0.08), transparent 70%);
+  background-size: 180px, 640px, auto, auto;
+  --surface-light: radial-gradient(60% 65% at 20% 80%, rgba(227, 159, 113, 0.13), transparent 70%);
 }
 
 [data-tone="paper"] {
@@ -462,33 +433,18 @@ main {
   color: var(--color-ink);
 }
 
-[data-tone="navy"] {
-  --surface: #0e1529;
-  --surface-light: radial-gradient(60% 55% at 0% 100%, rgba(255, 43, 71, 0.08), transparent 70%);
-}
-
 [data-tone="ink"] {
-  --surface: #080d10;
-  --surface-light: radial-gradient(60% 50% at 100% 50%, rgba(227, 159, 113, 0.08), transparent 70%);
+  --surface: #070c0f;
 }
 
 [data-tone="dusk"] {
-  --surface: #0d0d14;
+  --surface: #0e0b0a;
   --surface-light: radial-gradient(80% 60% at 50% 120%, rgba(227, 159, 113, 0.16), transparent 70%);
-}
-
-/* The room-light wash is for dark pages only. */
-[data-tone="paper"]::before {
-  content: none;
 }
 
 /* Text and controls on the light page. */
 [data-tone="paper"] .section__lead {
   color: var(--surface-muted);
-}
-
-[data-tone="paper"] .section__kicker {
-  color: var(--color-copper-deep);
 }
 
 [data-tone="paper"] ::selection {
@@ -500,22 +456,24 @@ main {
   outline-color: var(--color-copper-deep);
 }
 
-/* Every page opens with a short label, so where one ends and the next begins is never in doubt. */
-.section__kicker {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 20px;
-  color: var(--color-copper);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+/* A section's opening: the heading on the left, its one sentence set low on the right. */
+.section__head {
+  display: grid;
+  gap: 20px;
 }
 
-.section__kicker::before {
-  content: "";
-  width: 28px;
-  height: 1px;
-  background: currentColor;
+@media (min-width: 1024px) {
+  .section__head {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    gap: 48px;
+    align-items: end;
+  }
+
+  .section__head .section__lead {
+    margin: 0 0 0.5em;
+  }
+}
+
+[hidden] {
+  display: none !important;
 }

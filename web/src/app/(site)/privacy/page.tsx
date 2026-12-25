@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <main className="privacy" id="content">
-      <div className="wrap">
+      <div className="wrap wrap--wide">
         <h1 className="type-display">Privacy</h1>
         <p className="type-body-lg">
           You can read this whole website without giving us any details. We keep something only when you send us an enquiry

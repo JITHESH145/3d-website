@@ -117,11 +117,10 @@ export function Reviews() {
   const signedInAs = credential ? nameFromCredential(credential) : "";
 
   return (
-    <section className="section reviews has-art" id="reviews" data-sheet data-tone="navy" aria-labelledby="reviews-title">
+    <section className="section reviews has-art" id="reviews" data-sheet data-tone="raised" aria-labelledby="reviews-title">
       <Drafting />
       <div className="wrap reviews__layout">
         <div className="reviews__head">
-          <p className="section__kicker">Reviews</p>
           <h2 className="section__title type-headline" id="reviews-title" data-ink>
             What our customers say
           </h2>
@@ -143,7 +142,7 @@ export function Reviews() {
           )}
 
           {/* Writing a review */}
-          <div className="reviews__write glass" aria-live="polite">
+          <div className="reviews__write glass" aria-live="polite" hidden={data ? !data.open : undefined}>
             {!data ? (
               <p className="reviews__muted">{loadFailed ? "Reviews could not be loaded right now." : "Loading reviews…"}</p>
             ) : !data.open ? (

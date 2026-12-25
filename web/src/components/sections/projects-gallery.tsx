@@ -3,9 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
+import { ArrowIcon } from "@/components/icons";
+import { sitePhotos } from "@/content/photos";
 import { projects } from "@/content/projects";
 import { gsap, motion, scrubValue, useGSAP } from "@/lib/gsap";
-import { stage } from "@/lib/stage";
 import "./sections.css";
 
 /**
@@ -26,15 +27,11 @@ export function ProjectsGallery() {
       const mm = gsap.matchMedia();
       mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
         root.classList.add("gallery--pinned");
-        let holdingFloor = false;
-        const holdFloor = (hold: boolean) => {
-          if (hold === holdingFloor) return;
-          holdingFloor = hold;
-          stage.quiet += hold ? 1 : -1;
-        };
         const travel = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
 
-        gsap.to(track, {
+        // The heading stands at the start of the row and travels with it.
+        const head = root.querySelector<HTMLElement>("[data-gallery-head]");
+        const slide = gsap.to([head, track], {
           x: () => -travel(),
           // Scroll and sideways travel must stay one to one.
           ease: motion.ease.scrub,
@@ -47,12 +44,23 @@ export function ProjectsGallery() {
             scrub: scrubValue(),
             anticipatePin: 1,
             invalidateOnRefresh: true,
-            onToggle: (self) => holdFloor(self.isActive),
           },
         });
 
+        // Each photograph drifts a little slower than its frame, which gives the row depth.
+        gsap.utils.toArray<HTMLElement>("[data-gallery-photo]", root).forEach((photo) => {
+          gsap.fromTo(
+            photo,
+            { xPercent: -5 },
+            {
+              xPercent: 5,
+              ease: motion.ease.scrub,
+              scrollTrigger: { trigger: photo.parentElement, containerAnimation: slide, start: "left right", end: "right left", scrub: true },
+            },
+          );
+        });
+
         return () => {
-          holdFloor(false);
           root.classList.remove("gallery--pinned");
         };
       });
@@ -61,9 +69,8 @@ export function ProjectsGallery() {
   );
 
   return (
-    <section className="gallery" id="projects" data-tone="gallery" ref={rootRef} aria-labelledby="projects-title">
-      <div className="wrap gallery__head">
-        <p className="section__kicker">Selected work</p>
+    <section className="gallery" id="projects" data-tone="ink" ref={rootRef} aria-labelledby="projects-title">
+      <div className="wrap gallery__head" data-gallery-head>
         <h2 className="section__title type-headline" id="projects-title" data-ink>
           Selected projects
         </h2>
@@ -75,22 +82,34 @@ export function ProjectsGallery() {
             <li className="gallery__item" key={project.slug}>
               {/* No prefetch: prefetching five project pages from here preloads their stylesheet, which browsers then report as unused. */}
               <Link className="project-card" href={`/projects/${project.slug}`} prefetch={false}>
-                <Image
-                  className="project-card__photo"
-                  src={project.cover.src}
-                  alt={project.cover.alt}
-                  fill
-                  sizes="(min-width: 768px) 34vw, 78vw"
-                />
-                <span className="project-card__caption glass glass--on-photo">
-                  <span className="project-card__title type-title">{project.title}</span>
-                  <span className="project-card__meta type-label">
-                    {project.locality ? `${project.kind}, ${project.locality}` : project.kind}
+                <span className="project-card__frame" data-gallery-photo>
+                  <Image
+                    className="project-card__photo"
+                    src={project.cover.src}
+                    alt={project.cover.alt}
+                    fill
+                    sizes="(min-width: 768px) 46vw, 90vw"
+                  />
+                </span>
+                <span className="project-card__caption">
+                  <span>
+                    <span className="project-card__title type-title">{project.title}</span>
+                    <span className="project-card__meta type-label">
+                      {project.locality ? `${project.kind}, ${project.locality}` : project.kind}
+                    </span>
                   </span>
+                  <ArrowIcon className="project-card__arrow" />
                 </span>
               </Link>
             </li>
           ))}
+          <li className="gallery__item gallery__item--all">
+            <Link className="gallery__all" href="/photos" prefetch={false}>
+              <span className="gallery__all-count">{sitePhotos.length}</span>
+              <span className="type-title">See every photograph</span>
+              <ArrowIcon className="project-card__arrow" />
+            </Link>
+          </li>
         </ul>
       </div>
     </section>

@@ -14,11 +14,10 @@ export function BeforeAfter() {
   const [position, setPosition] = useState(50);
 
   return (
-    <section className="section compare has-art" id="before-after" data-sheet data-tone="ember" aria-labelledby="compare-title">
+    <section className="section compare has-art" id="before-after" data-sheet data-tone="umber" aria-labelledby="compare-title">
       <Drafting />
       <div className="wrap compare__layout">
         <div className="compare__text">
-          <p className="section__kicker">Before and after</p>
           <h2 className="section__title type-headline" id="compare-title" data-ink>
             {beforeAfter.title}
           </h2>

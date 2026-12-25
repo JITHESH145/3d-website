@@ -15,7 +15,6 @@ export function About() {
       <div className="wrap about__layout">
         <div className="about__text">
           <Art name="villa-ivory" className="art--villa-ivory" />
-          <p className="section__kicker">About Future Nest</p>
           <h2 className="section__title type-headline" id="about-title" data-ink>
             One firm, from the first drawing to the keys
           </h2>
@@ -25,12 +24,10 @@ export function About() {
           </p>
           <dl className="about__stats">
             <div className="about__stat" data-rise>
-              <Art name="canopy-1" className="art--stat" draw={false} />
               <dt className="type-label">Years building</dt>
               <dd>{stats.years}</dd>
             </div>
             <div className="about__stat" data-rise>
-              <Art name="canopy-2" className="art--stat" draw={false} />
               <dt className="type-label">Projects completed</dt>
               <dd>{stats.projects}</dd>
             </div>

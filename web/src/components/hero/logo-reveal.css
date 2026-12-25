@@ -134,6 +134,11 @@
   display: flex;
 }
 
+/* Dark enough to read over the vines, which pass behind it on small phones. */
+.hero__action .btn--quiet {
+  background-color: rgba(8, 15, 19, 0.78);
+}
+
 @media (max-width: 479px) {
   .hero__action,
   .hero__action .btn {
@@ -148,8 +153,17 @@
     align-items: start;
   }
 
+  /* A narrow column on the left, so the house beside it stays in view. */
   .hero__text {
     grid-column: 1 / span 7;
+  }
+
+  .hero__title {
+    max-width: 7.6em;
+  }
+
+  .hero__lead {
+    max-width: 26em;
   }
 }
 

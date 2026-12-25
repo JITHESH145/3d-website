@@ -38,7 +38,6 @@ export function Faq() {
       <Drafting />
       <div className="wrap faq__layout">
         <div className="faq__text">
-          <p className="section__kicker">Questions</p>
           <h2 className="section__title type-headline" id="faq-title" data-ink>
             Before you call
           </h2>

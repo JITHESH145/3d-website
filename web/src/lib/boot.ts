@@ -4,7 +4,7 @@
  * What the loading screen waits for.
  *
  * Anything heavy that must be in place before the page opens (the logo film's frames,
- * the bird and house scene, the moss background) registers a task here and reports
+ * the construction villa, the background picture) registers a task here and reports
  * its progress. The loading screen (components/preloader.tsx) shows the total and
  * calls `open()` when every task is done, or when its time cap runs out.
  *

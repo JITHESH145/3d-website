@@ -61,10 +61,10 @@ export function Intro() {
       ref={rootRef}
       aria-labelledby="intro-title"
     >
-      <div className="wrap intro__layout">
+      <div className="wrap wrap--wide intro__layout">
         <div className="intro__text">
           <h2
-            className="intro__statement type-statement"
+            className="intro__statement type-headline"
             id="intro-title"
             data-intro-statement
           >

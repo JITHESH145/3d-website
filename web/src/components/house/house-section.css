@@ -103,7 +103,7 @@
   position: absolute;
   top: calc(var(--nav-top) + var(--nav-height) + 112px);
   right: 0;
-  bottom: calc(92px + env(safe-area-inset-bottom) + 150px);
+  bottom: calc(24px + env(safe-area-inset-bottom) + 150px);
   left: 0;
   display: block;
 }
@@ -134,8 +134,7 @@
   position: relative;
   grid-template-rows: auto minmax(0, 1fr);
   height: 100%;
-  /* Phones: room at the foot for the Call and WhatsApp bar, so it never covers the stage card. */
-  padding-block: calc(var(--nav-top) + var(--nav-height) + 24px) calc(92px + env(safe-area-inset-bottom));
+  padding-block: calc(var(--nav-top) + var(--nav-height) + 24px) calc(24px + env(safe-area-inset-bottom));
   /* The card and title sit over the drawing; the gaps between them let the pointer through. */
   pointer-events: none;
 }

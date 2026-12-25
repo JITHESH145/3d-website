@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Art, Drafting } from "@/components/art";
-import { PhoneIcon, WhatsAppIcon } from "@/components/icons";
+import { WhatsAppIcon } from "@/components/icons";
 import { mapsHref, officeAddress, primaryPhone, site, whatsappHref } from "@/content/site";
 import "./sections.css";
 
@@ -93,7 +93,6 @@ export function Contact() {
       <Drafting />
       <div className="wrap contact__layout">
         <div className="contact__text">
-          <p className="section__kicker">Contact</p>
           <h2 className="section__title type-headline" id="contact-title" data-ink>
             Call or message Future Nest
           </h2>
@@ -101,15 +100,12 @@ export function Contact() {
             Tell us what you are planning and where. We build around {site.towns.slice(0, -1).join(", ")} and{" "}
             {site.towns.at(-1)}.
           </p>
+          {site.phones.map((phone) => (
+            <a className="contact__number" key={phone.tel} href={`tel:${phone.tel}`} aria-label={`Call ${phone.label}`}>
+              {phone.label}
+            </a>
+          ))}
           <ul className="contact__ways">
-            {site.phones.map((phone, index) => (
-              <li key={phone.tel}>
-                <a className={index === 0 ? "btn btn--primary" : "btn btn--quiet"} href={`tel:${phone.tel}`}>
-                  <PhoneIcon />
-                  Call {phone.label}
-                </a>
-              </li>
-            ))}
             <li>
               <a className="btn btn--quiet" href={whatsappHref} target="_blank" rel="noopener noreferrer">
                 <WhatsAppIcon />
@@ -238,13 +234,6 @@ export function Contact() {
       <div className="wrap contact__foot">
         <p>
           {site.name} · <Link href="/privacy" prefetch={false}>Privacy</Link>
-        </p>
-        <p>
-          Stork model by{" "}
-          <a href="https://mirada.com/" target="_blank" rel="noopener noreferrer">
-            mirada
-          </a>
-          , from ro.me, via three.js.
         </p>
       </div>
     </footer>

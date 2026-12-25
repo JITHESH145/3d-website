@@ -12,8 +12,6 @@ const SIZES = {
   "villa-ivory": [1100, 631],
   structure: [1100, 1126],
   living: [1300, 493],
-  "canopy-1": [320, 244],
-  "canopy-2": [320, 244],
   contours: [640, 360],
 } as const;
 

@@ -12,7 +12,7 @@ const CAP_SECONDS = 14;
 /**
  * The loading screen: the mark, a hairline that fills, and a count. It covers the
  * page until everything registered in lib/boot.ts is in place (the logo film's
- * frames, the bird and house scene, the moss background, the font), and the page
+ * frames, the construction villa, the background picture, the vines, the font), and the page
  * cannot be scrolled until then. The bar shows real progress, not a timer.
  *
  * Fixed and outside the smooth-scroll content. It sits under the nav in the stacking
@@ -65,6 +65,13 @@ export function Preloader() {
 
         const fonts = boot.task("fonts", 1, 4000);
         document.fonts.ready.then(() => fonts.done());
+
+        const picture = document.querySelector<HTMLImageElement>(".backdrop__img");
+        if (picture && !picture.complete) {
+          const backdrop = boot.task("backdrop", 1, 6000);
+          picture.addEventListener("load", backdrop.done, { once: true });
+          picture.addEventListener("error", backdrop.done, { once: true });
+        }
 
         let shown = 0;
         const show = (fraction: number) => {

@@ -1,6 +1,6 @@
 .photos {
   min-height: 100svh;
-  padding-block: calc(var(--nav-top) + var(--nav-height) + 48px) calc(var(--section-pad) + 72px);
+  padding-block: calc(var(--nav-top) + var(--nav-height) + 48px) var(--section-pad);
   /* A near-solid ground: the photographs are the subject here, not the film behind the page. */
   background: rgba(6, 15, 19, 0.92);
 }

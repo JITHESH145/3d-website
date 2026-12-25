@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function PhotosPage() {
   return (
     <main className="photos" id="content">
-      <div className="wrap">
+      <div className="wrap wrap--wide">
         <h1 className="photos__title type-display">Photos from our sites</h1>
         <PhotoGallery photos={sitePhotos} />
       </div>

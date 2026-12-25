@@ -5,7 +5,6 @@ import { ArrowDownIcon, PhoneIcon, WhatsAppIcon } from "@/components/icons";
 import { primaryPhone, site, whatsappHref } from "@/content/site";
 import { boot } from "@/lib/boot";
 import { gsap, motion, scrubValue, SplitText, useGSAP } from "@/lib/gsap";
-import { stage as shared } from "@/lib/stage";
 import { createFrameStore, FRAME_COUNT, type FrameStore, logoFrames } from "./frame-store";
 import "./logo-reveal.css";
 
@@ -301,12 +300,6 @@ export function LogoReveal() {
           settledRef.current = settled;
           // The stylesheet lets clicks through to the headline block only once it is on screen.
           root.classList.toggle("hero--settled", settled);
-          // The bird comes out of the mark the first time the lockup has docked.
-          if (settled && !shared.bird.released) {
-            const mark = navMark?.getBoundingClientRect();
-            shared.bird.spawn = mark ? { x: mark.left + mark.width / 2, y: mark.top + mark.height / 2 } : null;
-            shared.bird.released = true;
-          }
         };
         const syncSettle = (progress: number = timeline.progress()) => {
           if (!settledRef.current && progress >= SETTLE_AT) {
@@ -447,7 +440,7 @@ export function LogoReveal() {
           {/* eslint-disable-next-line @next/next/no-img-element -- a plain still for browsers without scripting */}
           <img className="hero__still" src="/frames/desktop/frame_0119.webp" alt="" />
         </noscript>
-        <div className="hero__foot wrap" data-hero-foot>
+        <div className="hero__foot wrap wrap--wide" data-hero-foot>
           <p className="hero__where type-title">
             Home builders and interiors
             <span>{site.towns.join(" · ")}</span>
@@ -460,7 +453,7 @@ export function LogoReveal() {
       </div>
 
       <div className="hero__content" data-hero-content>
-        <div className="hero__grid wrap">
+        <div className="hero__grid wrap wrap--wide">
           <div className="hero__text">
             <h1 className="hero__title type-display" id="hero-title" data-hero-title>
               Home builders and interiors in Thrissur

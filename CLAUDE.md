@@ -66,7 +66,7 @@ directory is `web`.
 - Raw videos are never committed. The best 6 to 8 are transcoded to short muted H.264
   loops plus poster images; their URLs are read from the data file.
 - Animation: `gsap` + `@gsap/react` only. No other animation library.
-- 3D: `three`, `@react-three/fiber`, `@react-three/drei`. Check the docs for the
+- 3D: `three`, for the construction villa only. Check the docs for the
   installed version rather than relying on memory.
 
 ## Tools and precedence
@@ -75,8 +75,8 @@ directory is `web`.
 | --- | --- |
 | GSAP | The only animation library. All plugins (ScrollTrigger, ScrollSmoother, SplitText, Flip, MotionPathPlugin) come from the public npm package. |
 | gsap-skills | The rulebook. Load the relevant skill before writing any animation code: register plugins once, `useGSAP` with a `scope`, timelines not chained delays, transforms and `autoAlpha` not layout properties, `ScrollTrigger.refresh()` after layout changes, clean up on unmount. |
-| three.js (+ R3F, drei) | The house scene and the background bird. |
-| Impeccable | Design process and quality gate: `init`, `shape` before code; `document` once the visual system exists; `critique` and `audit` on each finished section; `polish`, `adapt`, `optimize` before done. `overdrive` only on the hero, the 3D section and the bird. |
+| three.js | The construction villa. |
+| Impeccable | Design process and quality gate: `init`, `shape` before code; `document` once the visual system exists; `critique` and `audit` on each finished section; `polish`, `adapt`, `optimize` before done. `overdrive` only on the hero and the 3D section. |
 | Taste Skill (`design-taste-frontend`) | Art direction with page kind `service`: palette, font pairing, hero layout, one section per screen at desktop, equal content edges, real photographs, browser checks at 1440, 1024, 820, 768, 390. |
 | playwright-cli | How work is verified. After every section: open the dev server, resize to desktop and phone widths, scroll through, screenshot, read console and requests. Never report a section done on the strength of the code alone. |
 
@@ -94,10 +94,9 @@ rules stand.
 
 ### Glass
 
-Glass is the material of the site, not a gimmick. The nav, service cards, project
-captions, process cards, the before/after label and the contact form sit on
-frosted-glass panels: translucent navy fill, `backdrop-filter` blur, and a neon-red
-light (added by the user on 2026-11-12): red hairline border, lit top edge, soft halo.
+Glass is the material of the site, not a gimmick. The nav, the villa's stage card, the
+before/after label and the contact form sit on frosted-glass panels: translucent navy fill, `backdrop-filter` blur, and a neon-red
+light (added by the user on 2026-11-12): softened on 2026-12-25 to a faint lit edge and halo, warm hairline border.
 Copper stays the brand and action colour; red is only light, never text or a primary button.
 
 - Modest blur radii, few stacked layers (heavy blur is slow on mid-range Android).
@@ -105,40 +104,23 @@ Copper stays the brand and action colour; red is only light, never text or a pri
 - Text on glass must meet contrast.
 - No glass on top of glass. No rainbow refraction.
 
-### The background bird
+### The background
 
-A small 3D stork flies behind everything and follows the cursor.
-
-- Model: `web/public/models/stork.glb`, downloaded from the three.js repository's
-  `examples/models/gltf/Stork.glb` (not in the npm package). `Flamingo.glb` and
-  `Parrot.glb` are fallbacks. Its licence and credit must be checked and reported
-  before launch.
-- Roughly 60 to 90 px across on desktop, smaller on phones.
-- Lives in one fixed, full-viewport WebGL canvas behind all content
-  (`pointer-events: none`, lowest in stacking order). Never covers text, buttons or
-  photos at full strength.
-- Glass-like copper `MeshPhysicalMaterial` (low roughness, clearcoat, slight
-  transparency, soft rim light). No `transmission` on phones.
-- Follows the cursor with lag: steers toward an eased target, flies in curves, banks
-  into turns, pitches when climbing or diving. Flaps faster at speed, glides when slow.
-  Circles or hovers when the pointer stops; slow idle path when the pointer leaves or on
-  touch devices with no recent touch; follows the last touch point otherwise. Scroll can
-  nudge it.
-- **One canvas, one WebGL context for the whole site.** The house scene renders into the
-  same canvas through drei's `View` (or an equivalent scissor approach).
+One still picture behind every public page (`components/backdrop.tsx`), chosen by the user
+on 2026-12-25 for loading speed, with the 3D moss and vines (`components/vines.tsx`) in
+front of it. The user wants the vines kept: never remove them unasked. Do not bring back
+the 3D bird or a scroll-driven video. The vines and the construction villa are the only WebGL.
 
 ### The 12 principles of animation
 
 Applied wherever they fit, kept subtle, and each key motion's principle is named in
 `DESIGN.md` together with the timing tokens.
 
-Squash and stretch · anticipation · staging (one focal motion per screen; the bird
-quietens and moves aside when a section's main animation plays) · pose-to-pose GSAP
-timelines for scripted sequences, straight-ahead steering for the bird · follow-through
+Squash and stretch · anticipation · staging (one focal motion per screen) · pose-to-pose GSAP
+timelines for scripted sequences · follow-through
 and overlapping action · slow in and slow out (linear only for scroll scrubbing) · arcs ·
 secondary action · timing tokens · restrained exaggeration (hero reveal and the house's
-final assembly only) · solid drawing (consistent light and perspective between bird and
-house) · appeal (calm, crafted, confident).
+final assembly only) · solid drawing (consistent light and perspective) · appeal (calm, crafted, confident).
 
 ## The site
 
@@ -147,9 +129,9 @@ One long home page plus a project detail page. Sections in order:
 1. Logo reveal hero — pinned 2D `<canvas>` scrubbing the 119 frames over ~250–300vh.
 2. Intro and numbers — SplitText line reveals.
 3. 3D blueprint-to-building scene — the Blender construction villa, scroll-driven.
-4. Services — glass cards with restrained CSS 3D pointer tilt.
+4. Services — a large list beside one photograph that follows the pointer; swiped cards on phones.
 5. Selected projects — pinned horizontal gallery; cards open a detail page.
-6. Process in motion — site-progress reels, playing only while in view.
+6. Process in motion — six film panels; the open one plays.
 7. Before / after — draggable comparison slider.
 8. Contact — phone, WhatsApp, email, location, short form, in a one-screen footer.
 
@@ -175,15 +157,14 @@ Decisions the user made on 2026-11-11 (details in `PRODUCT.md`):
   section works at 390px wide; the first screen is usable quickly on a slow connection.
 - **Fallbacks.** With `prefers-reduced-motion`, or on a device that cannot hold a steady
   frame rate: final logo frame and a static house render instead of the scrubbed and 3D
-  versions; the bird hidden or perched still in a corner. Nothing is reachable only
+  versions. Nothing is reachable only
   through animation.
-- **Performance.** One WebGL context. Lazy-load the three.js bundle and the bird model,
+- **Performance.** Two WebGL contexts at most, never drawing together. Lazy-load the three.js bundle,
   cap pixel ratio at 2 (lower on phones), pause rendering when the tab is hidden,
   dispose of geometries and materials, keep scroll animation on transforms and opacity.
-  If the bird causes scroll jank, simplify the bird first.
 - **Accessibility and SEO.** Semantic headings, alt text, visible focus, sufficient
   contrast on dark and glass surfaces, page metadata, Open Graph image, LocalBusiness
-  structured data. The background canvas is decorative and hidden from assistive tech.
+  structured data. The background picture is decorative and hidden from assistive tech.
 - **Respect the folder zones.**
 
 ## How to work
@@ -193,7 +174,7 @@ Phases, stopping for the user's approval at the end of phases 1 and 2:
 1. Direction — asset review, Impeccable `init` and `shape`, Taste Skill direction,
    `PRODUCT.md`, `DESIGN.md`, section plan, photo-to-project grouping. No code.
 2. Foundation and hero.
-3. 3D: the shared canvas, the bird and the house scene.
+3. 3D: the house scene.
 4. Remaining sections and the project page.
 5. Finish — Impeccable `critique`, `audit`, `adapt`, `optimize`, `polish`; Taste Skill's
    finish gate; production build with no errors or console warnings; final summary.
@@ -213,24 +194,16 @@ unfinished or unverified.
   clicks (`pointer-events: none`) until it is shown.
 - Run `playwright-cli` from the scratchpad, not from the repo, so its `.playwright-cli/`
   folder never lands here.
-- In the WebGL scene, never do a side effect inside `useMemo` (such as assigning a
-  material to a loaded mesh). React may run a memo twice and keep one result; in
-  phase 3 that left the bird wearing a discarded, fully transparent material. Create
-  objects in the memo, attach them in an effect.
-- `three` is pinned to 0.182.0. From 0.183 `THREE.Clock` logs a deprecation warning and
-  `@react-three/fiber` 9.8 still uses it, which would break the no-console-warnings rule.
-  Unpin once R3F moves to `THREE.Timer`.
-- Append `?gfx=full` to the address to switch off the frame-rate watch when testing on
-  a slow or software renderer.
+- `three` is pinned to 0.182.0, the version the villa was checked with.
 - The construction villa (2026-12-19, replaced the procedural house): `public/villa/villa.glb`
   and `villa_timeline.json`, driven by `src/vendor/villa/villa-scroll.js` (vendored from
   the user's Blender package; only its default asset path changed), mounted by
-  `house/house-section.tsx` on its own transparent canvas in `.house__view`, a third
-  WebGL context. The section's ScrollTrigger pin feeds `setProgress`; the villa's eight
+  `house/house-section.tsx` on its own transparent canvas in `.house__view`, one of two WebGL
+  contexts (the vines are the other). The section's ScrollTrigger pin feeds `setProgress`; the villa's eight
   stages map onto the card's four. Draco decoder is served from `public/draco`. It
-  registers a `villa` boot task and does not depend on `lowPower`. Its fallback still is
+  registers a `villa` boot task. Its fallback still is
   `public/renders/villa-complete.png`, captured from the model. Bump `VILLA_VERSION`
-  when the GLB changes. drei is used only for the bird's `useGLTF`.
+  when the GLB changes.
 - Inside `useGSAP` with a `scope`, GSAP's selectors (including `gsap.utils.toArray`)
   only see that component. To reach something outside it, such as the nav from the
   hero, ask `document` directly.
@@ -253,55 +226,33 @@ unfinished or unverified.
 - A pin created late (the house, once WebGL has loaded) must be followed by
   `ScrollTrigger.sort()` and `ScrollTrigger.refresh()`, or the pins below it land in
   the wrong place.
-- `?gfx=low` forces the low-power fallback after three seconds; `?gfx=full` switches
-  the frame-rate watch off. Use `?gfx=full` for screenshots: a busy machine can trip
-  the watch mid-capture and shorten the page.
 - Project links on the home page use `prefetch={false}`. Prefetching them preloads the
   project stylesheet, which browsers then log as "preloaded but not used".
 - The loading screen is `components/preloader.tsx` (2026-11-13): fixed, outside the
   smooth-scroll content, z-index 40 under the nav. It waits for everything registered in
-  `lib/boot.ts` (all film frames, the bird and house scene, the moss background, the
+  `lib/boot.ts` (the logo film's frames, the villa, the vines, the background picture, the
   font), locks scrolling until then, and opens after 14s regardless. Anything heavy
   added later must register a `boot.task()` and be built during loading, never on
   scroll. Each task has its own timeout so one stalled layer cannot hold the page shut.
   A CSS animation lifts the screen after 6s if the script never runs; it is
   `display: none` without scripting or under reduced motion.
-- The frame-rate watch starts after the page opens, pauses while `stage.quiet > 0`,
-  drops resolution first, and gives up the bird and moss only after two further samples
-  under 30fps.
 - Scroll-driven timelines take `scrub: scrubValue()` from `lib/gsap.ts`: `true` where
   ScrollSmoother is on (the page is already eased), `motion.scrubSmooth` elsewhere.
   Easing both made everything trail the wheel.
 - Glass cards inside a `[data-sheet]` panel have no `backdrop-filter` (too costly while
-  the panel turns over two live canvases). The moss scene draws at half rate while the
-  page scrolls and on phones, with a capped pixel ratio.
+  the panel turns).
 - Scroll style (2026-11-12, after a reference the user supplied): `ScrollSmoother` gives
   inertial scrolling for mouse and trackpad only (`smooth-scroll.tsx`, rendered first in
   the layout so it exists before any ScrollTrigger). Everything that scrolls lives in
-  `#smooth-wrapper > #smooth-content`; anything `position: fixed` (canvas, nav, phone
-  bar) must stay outside it, and nothing inside it may be fixed. Scrubbed entrances are
+  `#smooth-wrapper > #smooth-content`; anything `position: fixed` (background, nav) must stay outside it, and nothing inside it may be fixed. Scrubbed entrances are
   in `scroll-style.tsx`, driven by `data-sheet`, `data-rise` and `data-ink`.
-- Sylva background (2026-11-12, user's request): ThreeUI's SylvaHero "living green"
-  moss-root scene runs behind the page from its own source, vendored in
-  `web/src/vendor/sylva/sylva-world.js` (generated from the reference HTML; its header
-  lists the only changes made to it) and mounted by `scene/sylva-background.tsx`. It uses its own canvas and
-  WebGL context, a deliberate exception to the one-context rule, and brings the
-  reference's grey-green ground (`#4a4d44`) with it. Unverified in the browser. The
-  ThreeUI licence must be checked before this source is pushed to a public repository.
-- The zoom film (2026-11-13, user's request): the background behind the whole page is a
-  drone push-in to a house in the jungle, scrubbed by the page's scroll
-  (`web/src/components/scene/zoom-film.ts`, a 2D canvas under the moss canvas). As it
-  zooms, the moss canvas is scaled up and faded out ("the vines left behind") and then
-  stops drawing. Frames are AVIF in `web/public/zoom/desktop` (72 at 1536x864, 6.3MB) and
-  `mobile` (60 at 960x540, 3.3MB), cut with a Swift/AVFoundation script from
-  `logo animation/remove_the_water_mark_93ad91c9_1080p.mp4` (a file the user pointed to
-  on that date; read only, never modified). `hero/frame-store.ts` now loads any film.
-  Frame sizes must have an even height: AVIFs written by macOS with an odd height
-  (1600x899, 1344x755) report their size in Chromium but draw as empty. The moss scene's
-  far ridge is hidden (`hideFar`) at the user's request; it stood across the house.
-  Earlier the same day a modelled 3D house and two still pictures were tried and
-  replaced. The footage is not the firm's own work and its source and licence are
-  unknown: clear it or replace it before launch.
+- Background picture (2026-12-25, user's request): `web/public/backdrop/` holds AVIF at
+  1280, 1920 and 2560px wide, a 3:4 crop framed on the house for upright screens (810,
+  1200), and JPEG fallbacks. It replaced the jungle zoom film and the 3D stork, both removed with React Three Fiber and drei; they are in Git
+  before this date. The vines (ThreeUI's Sylva, `src/vendor/sylva`) stand on the foot of the
+  screen by `vines.css`; they fade and stop drawing as the founder section rises, so they never
+  draw together with the villa. Text on the picture uses `.wrap--wide` and stays left of the house.
+  AVIFs written by macOS need an even height or Chromium draws them empty.
 - The loading screen blocks wheel, touch and scroll keys instead of using
   `overflow: hidden`: hiding the scrollbar changed the page width while the hero pin was
   being measured and left the hero 11px narrow. Frames count as loaded on download, not
@@ -314,7 +265,7 @@ unfinished or unverified.
   account. Never seed fake reviews. `REVIEWS_DEV_AUTH=1` (development only) allows a fake
   sign-in and an in-memory store for testing.
 - Section surfaces (2026-12-20): every section after the villa has `data-tone` (its own
-  ground, in `globals.css` "Section surfaces") and opens with a `.section__kicker` label.
+  ground, in `globals.css` "Section surfaces").
   About is the one light page. Home page order after before/after: About, Reviews, FAQ,
   then the contact footer.
 - Architectural drawings (2026-12-20, from the user's design handover): copper line
@@ -337,6 +288,15 @@ unfinished or unverified.
   scroll; `/admin` sits outside it. After moving route folders, clear `.next` or the dev
   server reloads in a loop. Not built: photo upload, editing projects, founder or contact
   details in the admin, email alerts. `/privacy` wording needs the owner's check.
+- Premium pass (2026-12-25, user's request): large light headings, one family of near-black
+  grounds, services list, staggered project row, opening process panels, pill buttons and nav.
+  The user does not want contact buttons fixed to the foot of the screen: never bring the
+  phone bar back. Details in `DESIGN.md` "Premium pass". The MotionSites skill
+  (`motionsites-web-builder`) is installed for the user; use its craft rules, not its media,
+  and put no credit for it on the site.
+- Liquid glass (2026-12-25, user's request, may be reversed): every container's glass look is in
+  `components/liquid-glass.css` and `.tsx`, switched by `data-glass="liquid"` on `<html>`. Never
+  edit older glass rules for it; keep it removable. Changes and undo steps: `web/LIQUID-GLASS.md`.
 - Status: all five phases are done. Open items are listed in `PRODUCT.md` ("Open
   facts") and at the end of `DESIGN.md` ("Known gaps").
 

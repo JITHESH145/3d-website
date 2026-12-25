@@ -23,6 +23,14 @@ function Outline({ children, ...props }: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function ArrowIcon(props: IconProps) {
+  return (
+    <Outline {...props}>
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </Outline>
+  );
+}
+
 export function PhoneIcon(props: IconProps) {
   return (
     <Outline {...props}>

@@ -85,7 +85,7 @@ export function SiteNav() {
   return (
     <>
     <header className="site-nav" ref={headerRef} data-menu={menuOpen ? "open" : "closed"}>
-      <div className="wrap">
+      <div className="wrap wrap--wide">
         <div className="site-nav__bar">
           <div className="site-nav__glass glass" aria-hidden="true" data-nav-glass />
           <Link className="site-nav__logo" href="/" aria-label={`${site.name}, home`} data-nav-await>
@@ -129,7 +129,7 @@ export function SiteNav() {
     </header>
       {/* A solid sheet, not glass: the bar above it is already glass. */}
     <nav className="site-menu" id="site-menu" aria-label="Sections" hidden={!menuOpen}>
-      <div className="wrap site-menu__inner">
+      <div className="wrap wrap--wide site-menu__inner">
         {LINKS.map((link) => (
           <Link className="site-menu__link type-headline" key={link.href} href={link.href} prefetch={false} onClick={() => setMenuOpen(false)}>
             {link.label}

@@ -71,7 +71,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={archivo.variable}>
+    <html data-glass="liquid" lang="en" className={archivo.variable}>
       <body>
         <a className="skip-link" href="#content">
           Skip to content

@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { boot } from "@/lib/boot";
 import { gsap, ScrollSmoother, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { stage } from "@/lib/stage";
 import type { Villa } from "@/vendor/villa/villa-scroll";
 import "./house-section.css";
 
@@ -47,7 +46,7 @@ function canUseWebGL2() {
     const probe = document.createElement("canvas");
     const gl = probe.getContext("webgl2");
     if (!gl) return false;
-    // The probe must not linger as another context.
+    // The probe must not linger as a second context.
     gl.getExtension("WEBGL_lose_context")?.loseContext();
     return true;
   } catch {
@@ -142,14 +141,6 @@ export function HouseSection() {
       const phone = window.matchMedia("(max-width: 767px)").matches;
       root.classList.add("house--live");
 
-      // Staging: while the house assembles, the bird steps aside.
-      let holdingFloor = false;
-      const holdFloor = (hold: boolean) => {
-        if (hold === holdingFloor) return;
-        holdingFloor = hold;
-        stage.quiet += hold ? 1 : -1;
-      };
-
       ScrollTrigger.create({
         id: "house",
         trigger: root,
@@ -159,7 +150,6 @@ export function HouseSection() {
         anticipatePin: 1,
         onUpdate: (self) => villa.setProgress(self.progress),
         onRefresh: (self) => villa.setProgress(self.progress, true),
-        onToggle: (self) => holdFloor(self.isActive),
       });
 
       // This pin is created once the villa has loaded, by which time the sections below
@@ -172,7 +162,6 @@ export function HouseSection() {
 
       return () => {
         reorder.kill();
-        holdFloor(false);
         root.classList.remove("house--live");
         // Leaving also changes the page's length for everything below.
         requestAnimationFrame(() => ScrollTrigger.refresh());
@@ -184,7 +173,7 @@ export function HouseSection() {
   return (
     <section className="house" id="stages" ref={rootRef} aria-labelledby="house-title">
       <div className="house__view" ref={viewRef} aria-hidden="true" />
-      <div className="house__inner wrap">
+      <div className="house__inner wrap wrap--wide">
         <h2 className="house__title type-headline" id="house-title">
           The four stages of a build
         </h2>

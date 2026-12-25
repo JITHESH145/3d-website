@@ -156,3 +156,15 @@
     display: none;
   }
 }
+
+/* The smallest phones: room between the wordmark and the Menu button. */
+@media (max-width: 379px) {
+  .site-nav__wordmark {
+    width: 76px;
+    height: auto;
+  }
+}
+
+.site-nav__glass {
+  border-radius: 999px;
+}

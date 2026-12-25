@@ -36,7 +36,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
 
   return (
     <main className="project" id="content">
-      <div className="wrap">
+      <div className="wrap wrap--wide">
         <Link className="project__back type-label" href="/#projects">
           Back to all projects
         </Link>

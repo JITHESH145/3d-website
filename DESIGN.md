@@ -17,11 +17,11 @@ colors:
 typography:
   display:
     fontFamily: "Archivo, 'Helvetica Neue', Arial, sans-serif"
-    fontSize: "clamp(2.5rem, 1.757rem + 3.05vw, 4.5rem)"
-    fontWeight: 400
-    lineHeight: 1.02
-    letterSpacing: "-0.03em"
-    fontVariation: "'wdth' 118"
+    fontSize: "clamp(2.5rem, 1.5rem + 3.9vw, 5.25rem)"
+    fontWeight: 360
+    lineHeight: 1
+    letterSpacing: "-0.038em"
+    fontVariation: "'wdth' 112"
   statement:
     fontFamily: "Archivo, 'Helvetica Neue', Arial, sans-serif"
     fontSize: "clamp(1.75rem, 1.2rem + 2.3vw, 3.25rem)"
@@ -31,11 +31,11 @@ typography:
     fontVariation: "'wdth' 112"
   headline:
     fontFamily: "Archivo, 'Helvetica Neue', Arial, sans-serif"
-    fontSize: "clamp(2rem, 1.44rem + 2.29vw, 3.5rem)"
-    fontWeight: 400
-    lineHeight: 1.05
-    letterSpacing: "-0.028em"
-    fontVariation: "'wdth' 116"
+    fontSize: "clamp(2.5rem, 1.6rem + 3.7vw, 5.5rem)"
+    fontWeight: 340
+    lineHeight: 0.98
+    letterSpacing: "-0.042em"
+    fontVariation: "'wdth' 110"
   title:
     fontFamily: "Archivo, 'Helvetica Neue', Arial, sans-serif"
     fontSize: "clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem)"
@@ -95,9 +95,9 @@ components:
     backgroundColor: "{colors.copper}"
     textColor: "{colors.ink}"
     typography: "{typography.label}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.pill}"
     height: "48px"
-    padding: "0 24px"
+    padding: "0 26px"
   button-primary-hover:
     backgroundColor: "{colors.copper-bright}"
   button-primary-active:
@@ -106,7 +106,7 @@ components:
     backgroundColor: "transparent"
     textColor: "{colors.paper}"
     typography: "{typography.label}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.pill}"
     height: "48px"
     padding: "0 20px"
   glass-panel:
@@ -199,7 +199,7 @@ Rules:
 One family, two widths: **Archivo** (variable, weight and width axes) through
 `next/font/google`, self-hosted by Next, `display: swap`, Latin subset.
 
-- **Wide for statements** (`wdth` 112–118, weight 400, tight tracking, sentence case).
+- **Wide for statements** (`wdth` 106–112, weight 340–360, tight tracking, very large, sentence case).
   A broad, firm grotesque reads as structural and gives the engineered feel the motion is
   meant to have. It is also a deliberate counterweight to the soft rounded wordmark it
   sits beside.
@@ -228,16 +228,16 @@ rejected at approval.
   three pinned sequences (hero, house, project gallery) are the stated exceptions.
 - **Rhythm:** the page alternates a dense passage with a quiet one (hero → one sentence →
   3D scene → dense services → gallery → strip → slider → contact). Section padding
-  `clamp(72px, 10vh, 128px)`; more space above a heading than below it.
+  `clamp(80px, 11vh, 150px)`; more space above a heading than below it.
 - **Portrait-first media.** Photo frames are 4:5. Desktop compositions pair a text column
   with one or two tall frames or run tall frames in a row. Phones stack text first, then
   the picture.
-- **Phones:** one column; buttons full width; a glass action bar (Call, WhatsApp) fixed at
-  the bottom once the hero has settled; the nav collapses to the logo, a Call button and a
+- **Phones:** one column; buttons full width; no fixed contact bar (removed at the
+  user's request on 2026-12-25; do not bring it back); the nav collapses to the logo, a Call button and a
   full-screen menu.
 - **Stacking order, back to front:** `ink` ground → the single WebGL canvas (bird, and the
   house through a `View`) → section content → the hero's 2D canvas (inside its own
-  section) → glass nav and the phone action bar.
+  section) → glass nav.
 
 ## Elevation & Depth
 
@@ -272,13 +272,13 @@ Rules:
    not allowed over a photograph.
 6. No rainbow refraction, no noise texture, no coloured glow behind panels.
 
-Where glass is used: nav, service cards, project captions, process cards, the
-before/after label, the contact form, the 3D scene's stage card, the phone action bar.
+Where glass is used: the nav (a pill), the before/after label, the intro photo's label, the
+contact form and the 3D scene's stage card.
 
 ## Shapes
 
-- Radius: 8px controls and inputs, 14px buttons, photo frames and on-photo captions, 22px
-  glass panels. Pills only for the small stage and status chips.
+- Radius: 8px controls and inputs, 14px small photo frames, 22px large
+  photographs and glass panels. Buttons, the nav bar and chips are pills.
 - Photographs are plain rounded rectangles. No masks, blobs or clipped polygons.
 - Hairlines are 1px. Copper hairlines mark only "live" things: the active process step,
   the slider handle, a focused field.
@@ -302,16 +302,16 @@ slight overshoot.
 **Glass panel.** The treatment above. On enter, the sheen crosses once (900ms) after the
 panel has settled, never on a loop.
 
-**Service card (glass).** A 4:5 photograph, a title, one line of scope, an arrow. Pointer
-tilt up to 5° in CSS 3D on fine pointers only, with the photograph counter-shifting 6px;
-none on touch, where the card lifts 2px on press instead.
+**Services list.** From 1024px: seven rows with hairlines, a large light name and one line of
+scope, beside one tall photograph that crossfades to the row under the pointer or focus. Opens
+on the kitchen. Below 1024px: a swiped row of 4:5 photographs with name and scope beneath.
 
-**Project card.** A tall photograph with a `glass-panel-on-photo` caption at its
-lower-left: project type and locality. The whole card is the link. The photograph zooms to
-1.03 inside its frame on hover.
+**Project card.** A tall photograph, the name and type on a shade at its foot, a round arrow.
+The whole card is the link. The photograph drifts sideways as the row moves and zooms to 1.04
+on hover. Sizes are staggered; the row ends on a tile that leads to `/photos`.
 
-**Process card (glass).** A 4:5 muted loop, its stage number and name, one line of what is
-happening. The loop plays only while in view.
+**Process panels.** From 1024px: six panels side by side, the chosen one opens (hover, focus or
+click) and only its film plays. Below that: a swiped row of large films.
 
 **Before / after.** Two images in one frame, a vertical copper handle, a glass label that
 reads "Before" or "After" by side. Draggable, and operable with the arrow keys as a
@@ -321,9 +321,6 @@ reads "Before" or "After" by side. Draggable, and operable with the arrow keys a
 renovation, commercial), a short message. Labels are always visible above the fields.
 Errors appear under their own field in `danger` with the fix in words. *Open decision:*
 until an email address exists, submission opens WhatsApp with the message prefilled.
-
-**Phone action bar (glass, phones only).** Call and WhatsApp, full width, 56px tall plus
-the safe-area inset.
 
 ## Motion
 
@@ -521,15 +518,14 @@ All eight sections and the project page are built (phases 2 to 4).
 | 1 | Logo reveal | pinned, 260vh | The mark assembling; then headline, lead, Call, WhatsApp, one photograph | 119 frames; photo C `_03` |
 | 2 | Intro | 1 screen | The brand line revealed line by line, a lead, and the five towns in plain words | The numbers strip is held back until the owner supplies real figures (`TODO(client)`); counting the site's own lists read as filler |
 | 3 | Blueprint to building | pinned, 360vh | The four stages, each named by its real service | Procedural house |
-| 4 | Services | 2 screens | Seven glass cards, two large; contents settle after each card; pointer tilt up to 5 degrees on fine pointers only | Project photos and loop posters |
-| 5 | Selected projects | pinned horizontal on tablet and desktop; a swipeable snap row on phones | Five cards with glass captions, each linking to its page | Sets A, B, C; loop posters for the two fit-outs |
-| 6 | Process in motion | 1 screen | Six muted loops in build order, all at one 4:5 crop; each plays only while on screen; posters only under reduced motion | `public/loops`, 2.9MB in total |
+| 4 | Services | 1 screen | Seven rows beside one photograph that follows the pointer | Project photos and loop posters |
+| 5 | Selected projects | pinned horizontal on tablet and desktop; a swipeable snap row on phones | Five staggered cards, each linking to its page, then a tile to all photographs | Sets A, B, C; loop posters for the two fit-outs |
+| 6 | Process in motion | 1 screen | Six muted loops in build order as panels; the open one plays; posters only under reduced motion | `public/loops`, 2.9MB in total |
 | 7 | Before / after | 1 screen | A draggable comparison built on a real range input (drag, tap, arrow keys, screen reader) | Two stills from the kitchen reel, not shot from the same spot; the corridor originals are `TODO(client)` |
 | 8 | Contact | 1 screen footer | Both phone numbers, WhatsApp, the towns, a form on glass that writes the enquiry into a WhatsApp message | Email and address are `TODO(client)` and are not rendered while empty |
 
 **Navigation.** Section links sit in the bar from 1024px; below that a Menu button opens
-a solid full-screen sheet. On phones a glass bar with Call and WhatsApp sits at the
-foot of the screen between the hero and the contact section.
+a solid full-screen sheet.
 
 **Project page** (`/projects/[slug]`, prerendered for all five): the title, kind and
 locality, a summary, what was done, the two contact actions, a 4:5 cover that develops
@@ -610,7 +606,34 @@ frames loaded. When they are in (or after 1.6s on a slow line) it fades over
 staging, and slow out on the lift. Not shown without scripting or under reduced motion;
 a CSS failsafe lifts it at 4s. The nav's call button stays above it.
 
+## Premium pass (2026-12-25)
+
+Asked for by the user, with the MotionSites design skill installed as a guide (its craft rules
+only; none of its media is used). Where older text in this file disagrees, this section wins.
+
+- **Type does the work.** Headings are large and light. Section labels above them are gone.
+- **One family of near-blacks** (`ink`, `raised`, `dusk`), so the photographs bring the colour.
+  Only `umber` (before/after) and `paper` (about) step out. The green, navy, purple and red
+  grounds are gone.
+- **Red light is a whisper:** a faint lit edge and halo on glass. Hairlines are warm white.
+- **Contact buttons appear where someone decides:** hero, nav, FAQ, contact, project page.
+  Not in the founder section, and never fixed to the foot of the screen. In the contact
+  section the phone number itself is set large.
+- Each section has its own layout; no two neighbours repeat one.
+- The background is a still picture with the 3D vines; the bird described elsewhere in this
+  file was removed on 2026-12-25.
+
+## Liquid glass (2026-12-25)
+
+A removable layer over the glass treatment above, and it wins while it is switched on. Clear body, a
+rim of light at two corners, light and shade inside the edge, a glow under the pointer, and
+bent edges on desktop Chromium. Captions on photographs are floating plates. Backdrops are
+darkened (0.5, the nav 0.42) so text stays readable over white photographs. Panels on plain
+ground take no live blur. Details and undo steps: `web/LIQUID-GLASS.md`.
+
 ## Neon red light
+
+The values below are the original ones; the premium pass above softened them.
 
 Added 2026-11-12 at the user's request; it replaces the copper edge highlight on glass.
 Tokens: `neon` `#ff2b47`, `neon-soft` `#ff6b7d`.
