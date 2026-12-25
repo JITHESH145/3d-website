@@ -20,6 +20,8 @@ export type Villa = {
   getProgress(): number;
   setProgress(progress: number, immediate?: boolean): void;
   refresh(): void;
+  /** Future Nest: false stops the draw loop (the section is off screen), true starts it again. */
+  setActive(on: boolean): void;
   render(): void;
   dispose(): void;
 };
