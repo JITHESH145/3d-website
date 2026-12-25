@@ -3,19 +3,51 @@
  * (app/layout.tsx). Take the attribute away and the site returns to its plain frosted
  * glass, because no older rule was edited. See web/LIQUID-GLASS.md.
  *
- * The material has four parts:
- *   body   nearly clear; it darkens and enriches what is behind it instead of covering it
- *   rim    a hairline of light, bright at two opposite corners and gone between them
- *   depth  light caught inside the top edge, shade inside the foot, a soft shadow below
- *   light  a glow that follows the pointer (liquid-glass.tsx)
- * Desktop Chrome and Edge also bend the picture at the edges (liquid-glass.tsx).
+ * One material, six tiers. A tier is a short list of tokens; nothing is styled twice.
+ *
+ *   sheet    a whole section: no blur (far too large), light along its top edge
+ *   bar      the menu bar: live blur, the darkest backdrop, bent edges
+ *   panel    the one thing a section is for: contact form, review box, villa stage card
+ *   card     information that lies in the surface: reviews, the office, the photo tile
+ *   plate    words on a photograph: project and process captions, photo labels
+ *   control  buttons and chips; fields are wells pressed into a panel
+ *
+ * Every piece is made of the same four parts, each a token:
+ *   body   --g-sheen over --g-tint: a soft reflection inside, and how much shows through
+ *   rim    --g-rim: a hairline of light cut out of a gradient
+ *   depth  --g-depth: light caught inside the top edge, shade inside the foot, a shadow
+ *   light  a glow under the pointer, on the bar, panels and the one linked card only
+ *
+ * A new component joins a tier with data-lg="panel | card | plate | control" (it must be
+ * positioned). A bare .glass is a panel.
  */
 :root[data-glass="liquid"] {
-  --lg-body: linear-gradient(150deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 42%, rgba(255, 214, 188, 0.06));
-  --lg-tint: rgba(8, 14, 18, 0.36);
-  /* Brightness is what keeps the words readable when a white photograph passes behind. */
+  /* ---------- Tokens ---------- */
+
+  /* Radii: three and the pill. A plate is what sits inside a 22px frame, 10 to 12px from its edge. */
+  --lg-r-panel: 22px;
+  --lg-r-plate: 12px;
+  --lg-r-field: 10px;
+  --lg-r-pill: 999px;
+
+  /* Body. */
+  --lg-sheen: linear-gradient(150deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02) 42%, rgba(255, 214, 188, 0.05));
+  --lg-sheen-quiet: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012) 46%);
+  /* Clear where a live filter darkens what is behind; denser where nothing does. */
+  --lg-tint-clear: rgba(8, 14, 18, 0.42);
+  --lg-tint-panel: rgba(8, 14, 18, 0.52);
+  --lg-tint-card: rgba(12, 20, 25, 0.44);
+
+  /* Live filters. Brightness is what keeps the words readable when a white photograph passes behind. */
   --lg-filter: blur(9px) brightness(0.5) saturate(1.8);
-  --lg-rim: linear-gradient(
+  --lg-filter-bar: blur(9px) brightness(0.42) saturate(1.8);
+  --lg-filter-control: blur(6px) saturate(1.5);
+
+  /* Rims. Corner: lit at two opposite corners, for panels. Top: lit from above along its
+     whole length, for anything long and low (a diagonal rim on a pill lights only its two
+     ends, which reads as a pair of brackets). Quiet: an even hairline, for cards. */
+  --lg-rim-width: 1px;
+  --lg-rim-corner: linear-gradient(
     135deg,
     rgba(255, 250, 246, 0.78),
     rgba(255, 232, 218, 0.2) 24%,
@@ -23,42 +55,67 @@
     rgba(255, 226, 208, 0.14) 74%,
     rgba(255, 208, 178, 0.6)
   );
-  --lg-depth:
+  --lg-rim-top: linear-gradient(
+    180deg,
+    rgba(255, 250, 246, 0.5),
+    rgba(255, 240, 230, 0.16) 34%,
+    rgba(255, 236, 224, 0.08) 64%,
+    rgba(255, 212, 186, 0.3)
+  );
+  --lg-rim-quiet: linear-gradient(180deg, rgba(255, 244, 236, 0.24), rgba(255, 244, 236, 0.09) 36%, rgba(255, 244, 236, 0.07));
+
+  /* Depth. */
+  --lg-depth-panel:
     inset 0 1px 1px rgba(255, 255, 255, 0.2), inset 0 12px 22px -16px rgba(255, 255, 255, 0.38),
     inset 0 -14px 24px -18px rgba(255, 150, 120, 0.3), 0 20px 44px -26px rgba(0, 0, 0, 0.75);
+  --lg-depth-card: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --lg-depth-plate:
+    inset 0 1px 1px rgba(255, 255, 255, 0.18), inset 0 -10px 16px -14px rgba(255, 150, 120, 0.26), 0 10px 22px -14px rgba(0, 0, 0, 0.7);
+  --lg-depth-control: inset 0 1px 1px rgba(255, 255, 255, 0.18), inset 0 -8px 14px -10px rgba(255, 170, 135, 0.24);
+  --lg-depth-sheet: inset 0 1px 0 rgba(255, 236, 224, 0.3), inset 0 0 0 1px rgba(243, 226, 214, 0.08), inset 0 60px 80px -70px rgba(255, 214, 190, 0.2);
 
-  /* ---------- The material ---------- */
+  /* The names this file used before it had tiers. */
+  --lg-body: var(--lg-sheen);
+  --lg-tint: var(--lg-tint-clear);
+  --lg-rim: var(--lg-rim-corner);
+  --lg-depth: var(--lg-depth-panel);
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    --lg-tint-clear: rgba(12, 22, 32, 0.92);
+  }
+
+  /* People who ask for less get nearly solid glass. */
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    --lg-tint-clear: rgba(8, 16, 22, 0.96);
+    --lg-tint-panel: rgba(8, 16, 22, 0.96);
+    --lg-tint-card: rgba(10, 18, 24, 0.96);
+  }
+
+  /* ---------- The material: every piece reads --g-*, a tier only sets them ---------- */
 
   /* Only the ones that are not already placed: the nav's glass and the photo labels are absolute. */
   & :is(.house__stages, .contact__form, .reviews__write, .review, .gallery__all, .reviews__empty, .about__card, .btn--quiet) {
     position: relative;
   }
 
-  & .glass,
-  & [data-sheet] .glass:not(.glass--on-photo),
-  & .gallery__all,
-  & .reviews__empty,
-  & .about__card {
+  /* Two selectors, not one :is(): the second only exists to outrank the rule in globals.css
+     that makes cards inside a moving section solid, and must not lift the first one with it. */
+  & :is(.glass, [data-lg], .gallery__all, .reviews__empty, .about__card),
+  & [data-sheet] .glass:not(.glass--on-photo) {
     isolation: isolate;
     border-color: transparent;
-    background: var(--lg-body), var(--lg-tint);
-    box-shadow: var(--lg-depth);
+    background: var(--g-sheen, var(--lg-sheen)), var(--g-tint, var(--lg-tint-panel));
+    box-shadow: var(--g-depth, var(--lg-depth-panel));
   }
 
-  /* The rim: a ring cut out of a gradient. */
-  & .glass::before,
-  & .gallery__all::before,
-  & .reviews__empty::before,
-  & .about__card::before,
-  & .btn--quiet::before,
-  & .project-card__caption::before,
-  & .process__body::before {
+  /* The rim: a ring cut out of a gradient. --g-edge is the piece's own border, which the ring covers. */
+  & :is(.glass, [data-lg], .gallery__all, .reviews__empty, .about__card, .btn--quiet, .project-card__caption, .process__body)::before {
     position: absolute;
-    inset: 0;
+    inset: calc(var(--g-edge, 0px) * -1);
     z-index: 1;
-    padding: 1.3px;
+    padding: var(--lg-rim-width);
     border-radius: inherit;
-    background: var(--lg-rim);
+    background: var(--g-rim, var(--lg-rim-corner));
     content: "";
     pointer-events: none;
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -67,19 +124,49 @@
     mask-composite: exclude;
   }
 
-  & .glass::before,
-  & .gallery__all::before,
-  & .reviews__empty::before,
-  & .btn--quiet::before {
-    inset: -1px;
+  & :is(.glass, .gallery__all, .reviews__empty, .btn--quiet) {
+    --g-edge: 1px;
+  }
+
+  /* ---------- Tiers ---------- */
+
+  /* Bar. Long and low, so it is lit from above, not from its corners. */
+  & .site-nav__glass {
+    --g-tint: var(--lg-tint-clear);
+    --g-rim: var(--lg-rim-top);
+    --g-depth: var(--lg-depth-plate);
+  }
+
+  /* Panel: the default. The villa's stage card stands on the picture, so it stays clear. */
+  & .house__stages {
+    --g-tint: var(--lg-tint-clear);
+  }
+
+  /* Card: lies in the surface. An even hairline, no shadow, no light under the pointer. */
+  & :is(.review, .reviews__empty, .gallery__all, [data-lg="card"]) {
+    --g-sheen: var(--lg-sheen-quiet);
+    --g-tint: var(--lg-tint-card);
+    --g-rim: var(--lg-rim-quiet);
+    --g-depth: var(--lg-depth-card);
+    border-radius: var(--lg-r-panel);
+  }
+
+  /* Plate: words on a photograph or a drawing. Small, lit from above, a short shadow. */
+  & :is(.glass--on-photo, .about__card, .project-card__caption, [data-lg="plate"]) {
+    --g-tint: var(--lg-tint-clear);
+    --g-rim: var(--lg-rim-top);
+    --g-depth: var(--lg-depth-plate);
+    border-radius: var(--lg-r-plate);
+  }
+
+  /* The office card lies on a drawing with no live blur behind it, so it is denser. */
+  & .about__card {
+    --g-tint: var(--lg-tint-panel);
   }
 
   /* Live blur only where something real is behind the glass. */
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    & .site-nav__glass,
-    & .house__stages,
-    & .glass--on-photo,
-    & .project-card__caption {
+    & :is(.house__stages, .glass--on-photo, .project-card__caption, [data-lg="plate"]) {
       -webkit-backdrop-filter: var(--lg-filter);
       backdrop-filter: var(--lg-filter);
     }
@@ -91,8 +178,8 @@
 
     /* The bar crosses the one light page, so it is the darkest piece. */
     & .site-nav__glass {
-      -webkit-backdrop-filter: blur(9px) brightness(0.42) saturate(1.8);
-      backdrop-filter: blur(9px) brightness(0.42) saturate(1.8);
+      -webkit-backdrop-filter: var(--lg-filter-bar);
+      backdrop-filter: var(--lg-filter-bar);
     }
 
     & .site-nav__glass[data-bend] {
@@ -100,24 +187,18 @@
     }
   }
 
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    --lg-tint: rgba(12, 22, 32, 0.92);
-  }
-
   & .site-nav__links a:not(:hover) {
     color: rgba(243, 239, 233, 0.92);
   }
 
-  /* ---------- Light that follows the pointer ---------- */
+  /* ---------- Light that follows the pointer: the bar, panels and the linked card ---------- */
 
-  & .glass::after,
-  & .gallery__all::after,
-  & .about__card::after {
+  & :is(.glass:not(.glass--on-photo, .review), .gallery__all, [data-lg="panel"])::after {
     position: absolute;
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    background: radial-gradient(260px circle at var(--lx, 50%) var(--ly, 0%), rgba(255, 226, 206, 0.2), transparent 70%);
+    background: radial-gradient(260px circle at var(--lx, 50%) var(--ly, 0%), rgba(255, 226, 206, 0.18), transparent 70%);
     content: "";
     opacity: 0;
     pointer-events: none;
@@ -125,20 +206,19 @@
   }
 
   @media (hover: hover) {
-    & .glass:hover::after,
-    & .site-nav__bar:hover .site-nav__glass::after,
-    & .gallery__all:hover::after,
-    & .about__card:hover::after {
+    & :is(.glass:not(.glass--on-photo, .review), .gallery__all, [data-lg="panel"]):hover::after,
+    & .site-nav__bar:hover .site-nav__glass::after {
       opacity: 1;
     }
   }
 
-  /* ---------- Buttons and fields ---------- */
+  /* ---------- Controls ---------- */
 
-  & .btn--quiet {
+  & :is(.btn--quiet, [data-lg="control"]) {
+    --g-rim: var(--lg-rim-top);
     border-color: transparent;
-    background: linear-gradient(150deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03) 60%);
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), inset 0 -8px 14px -10px rgba(255, 170, 135, 0.28);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03) 60%);
+    box-shadow: var(--lg-depth-control);
   }
 
   /* A solid button takes the same wet highlight, so the pair reads as one set. */
@@ -148,7 +228,7 @@
 
   @media (hover: hover) {
     & .btn--quiet:hover {
-      background: linear-gradient(150deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.07) 60%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.07) 60%);
     }
   }
 
@@ -156,32 +236,49 @@
   & .hero .btn--quiet,
   & .project__actions .btn--quiet,
   & .project__scope li {
-    background: var(--lg-body), rgba(8, 14, 18, 0.5);
-    -webkit-backdrop-filter: blur(6px) saturate(1.5);
-    backdrop-filter: blur(6px) saturate(1.5);
+    background: var(--lg-sheen), rgba(8, 14, 18, 0.5);
+    -webkit-backdrop-filter: var(--lg-filter-control);
+    backdrop-filter: var(--lg-filter-control);
   }
 
-  /* Fields are pressed into the glass, not laid on top of it. */
-  & .contact__form .field__input {
+  /* Never glass on glass: inside a panel, card or plate a quiet button is a plain outline. */
+  & :is(.glass, [data-lg], .gallery__all, .reviews__empty, .about__card) .btn--quiet {
+    border-color: rgba(243, 239, 233, 0.22);
+    background: rgba(243, 239, 233, 0.03);
+    box-shadow: none;
+  }
+
+  & :is(.glass, [data-lg], .gallery__all, .reviews__empty, .about__card) .btn--quiet::before {
+    content: none;
+  }
+
+  @media (hover: hover) {
+    & :is(.glass, [data-lg], .gallery__all, .reviews__empty, .about__card) .btn--quiet:hover {
+      border-color: rgba(243, 239, 233, 0.42);
+      background: rgba(243, 239, 233, 0.08);
+    }
+  }
+
+  /* Fields are wells pressed into the panel, not laid on top of it. */
+  & :is(.glass, [data-lg]) .field__input {
     border-color: rgba(243, 239, 233, 0.2);
-    border-radius: 14px;
+    border-radius: var(--lg-r-field);
     background-color: rgba(3, 8, 11, 0.5);
     box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.07);
   }
 
-  & .contact__form .field__input:focus-visible {
+  & :is(.glass, [data-lg]) .field__input:focus-visible {
     border-color: var(--color-copper);
   }
 
   /* ---------- Captions on photographs: floating plates ---------- */
 
   & .project-card__caption {
-    inset: auto 12px 12px;
+    inset: auto 10px 10px;
     align-items: center;
-    padding: 14px 14px 14px 20px;
-    border-radius: 18px;
-    background: var(--lg-body), var(--lg-tint);
-    box-shadow: var(--lg-depth);
+    padding: 14px 14px 14px 18px;
+    background: var(--lg-sheen), var(--g-tint);
+    box-shadow: var(--g-depth);
   }
 
   & .project-card__meta {
@@ -189,10 +286,15 @@
   }
 
   & .process__body {
+    --g-rim: var(--lg-rim-top);
     inset: auto 10px 10px;
     padding: 14px 16px 16px;
-    border-radius: 16px;
+    border-radius: var(--lg-r-plate);
     background: none;
+  }
+
+  & .process__text {
+    color: rgba(243, 239, 233, 0.92);
   }
 
   & .process__body::before {
@@ -210,8 +312,8 @@
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    background: var(--lg-body), var(--lg-tint);
-    box-shadow: var(--lg-depth);
+    background: var(--lg-sheen), var(--lg-tint-clear);
+    box-shadow: var(--lg-depth-plate);
     content: "";
     opacity: 0;
     transition: opacity 0.4s var(--ease-out);
@@ -223,12 +325,13 @@
     opacity: 1;
   }
 
-  /* Closed panels keep a shade at the foot. */
+  /* Closed panels keep a shade at the foot, deep enough under the number and the name
+     for both to read on a white film. */
   & .process__step::after {
     position: absolute;
-    inset: 45% 0 0;
+    inset: 30% 0 0;
     z-index: 0;
-    background: linear-gradient(180deg, transparent, rgba(4, 9, 12, 0.85));
+    background: linear-gradient(180deg, transparent, rgba(4, 9, 12, 0.6) 45%, rgba(4, 9, 12, 0.88));
     content: "";
     pointer-events: none;
     transition: opacity 0.4s var(--ease-out);
@@ -264,29 +367,15 @@
     }
   }
 
-  /* ---------- Panels on plain ground: something for the glass to catch ---------- */
-
-  & #contact,
-  & #reviews {
-    --surface-light:
-      radial-gradient(34% 46% at 90% 22%, rgba(227, 159, 113, 0.34), transparent 72%),
-      radial-gradient(28% 40% at 58% 78%, rgba(227, 159, 113, 0.16), transparent 74%);
-  }
-
-  @media (max-width: 1023px) {
-    & #contact,
-    & #reviews {
-      --surface-light: radial-gradient(120% 34% at 70% 62%, rgba(227, 159, 113, 0.2), transparent 76%);
-    }
-  }
+  /* ---------- Cards and their grounds ---------- */
 
   & .reviews__empty {
     border-style: solid;
   }
 
+  /* The tile at the end of the projects row: the one card that is a link, so it takes the light. */
   & .gallery__all {
-    background:
-      radial-gradient(90% 46% at 78% 14%, rgba(227, 159, 113, 0.36), transparent 72%), var(--lg-body), var(--lg-tint);
+    --g-sheen: radial-gradient(90% 46% at 78% 14%, rgba(227, 159, 113, 0.16), transparent 72%), var(--lg-sheen-quiet);
   }
 
   /* The office card: the drawn map fills it, and the address floats on the map. */
@@ -294,7 +383,7 @@
     background:
       linear-gradient(rgba(227, 159, 113, 0.09) 1px, transparent 1px) 0 0 / 28px 28px,
       linear-gradient(90deg, rgba(227, 159, 113, 0.09) 1px, transparent 1px) 0 0 / 28px 28px,
-      radial-gradient(80% 70% at 50% 40%, rgba(227, 159, 113, 0.3), transparent 75%), #0b1419;
+      radial-gradient(80% 70% at 50% 40%, rgba(227, 159, 113, 0.16), transparent 75%), #0b1419;
   }
 
   & .about__map {
@@ -302,29 +391,24 @@
   }
 
   & .about__card {
-    margin: 0 12px 12px;
+    margin: 0 10px 10px;
     padding: 20px;
-    border-radius: 18px;
   }
 
-  /* Whole sections: the page's edge catches the light too. No blur; they are far too large. */
+  /* ---------- Sheet: a whole section. No blur; they are far too large. ---------- */
+
   @media (prefers-reduced-motion: no-preference) {
     & [data-sheet]:not([data-tone="paper"]) {
-      box-shadow: inset 0 1px 0 rgba(255, 236, 224, 0.3), inset 0 0 0 1px rgba(243, 226, 214, 0.08), inset 0 60px 80px -70px rgba(255, 214, 190, 0.2);
+      box-shadow: var(--lg-depth-sheet);
     }
-  }
-
-  /* ---------- People who ask for less ---------- */
-
-  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-    --lg-tint: rgba(8, 16, 22, 0.96);
   }
 
   @media (prefers-reduced-motion: reduce) {
     & .process__body::before,
     & .process__body::after,
     & .process__step::after,
-    & .glass::after {
+    & .glass::after,
+    & .gallery__all::after {
       transition: none;
     }
   }

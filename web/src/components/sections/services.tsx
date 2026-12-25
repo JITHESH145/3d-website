@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { Drafting } from "@/components/art";
 import { services } from "@/content/projects";
 import "./sections.css";
 
@@ -18,7 +19,8 @@ export function Services() {
   const [active, setActive] = useState(FIRST);
 
   return (
-    <section className="section services" id="services" data-sheet data-tone="raised" aria-labelledby="services-title">
+    <section className="section services has-art" id="services" data-sheet data-tone="raised" aria-labelledby="services-title">
+      <Drafting />
       <div className="wrap">
         <div className="section__head">
           <h2 className="section__title type-headline" id="services-title" data-ink>

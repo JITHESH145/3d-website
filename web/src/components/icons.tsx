@@ -65,15 +65,6 @@ export function PinIcon(props: IconProps) {
   );
 }
 
-export function MailIcon(props: IconProps) {
-  return (
-    <Outline {...props}>
-      <rect x="3.25" y="5.25" width="17.5" height="13.5" rx="2" />
-      <path d="m4 7 8 6 8-6" />
-    </Outline>
-  );
-}
-
 export function DirectionsIcon(props: IconProps) {
   return (
     <Outline {...props}>

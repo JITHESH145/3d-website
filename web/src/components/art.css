@@ -52,6 +52,17 @@
   }
 }
 
+/* A dimension line: a hairline with a tick at each end. No figure; it only rules off a block. */
+.dimension {
+  display: block;
+  height: 9px;
+  background:
+    linear-gradient(var(--draft, rgba(227, 159, 113, 0.26)), var(--draft, rgba(227, 159, 113, 0.26))) 0 50% / 100% 1px no-repeat,
+    linear-gradient(var(--draft, rgba(227, 159, 113, 0.26)), var(--draft, rgba(227, 159, 113, 0.26))) 0 0 / 1px 100% no-repeat,
+    linear-gradient(var(--draft, rgba(227, 159, 113, 0.26)), var(--draft, rgba(227, 159, 113, 0.26))) 100% 0 / 1px 100% no-repeat;
+  pointer-events: none;
+}
+
 /* Soft edges: each drawing melts into its page instead of ending on a line. */
 .art--fade {
   -webkit-mask-image: radial-gradient(closest-side at 50% 42%, #000 62%, transparent 100%);
@@ -66,7 +77,8 @@
   margin: 28px 0 0 -4%;
 }
 
-@media (max-width: 767px) {
+/* Below the two-column layout a drawing in the text column only pushes the photographs down. */
+@media (max-width: 1023px) {
   .art--kitchen {
     display: none;
   }
@@ -80,7 +92,7 @@
   margin: 36px 0 0 -6%;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .art--structure {
     display: none;
   }
@@ -94,6 +106,13 @@
   margin: 20px 0 0 -3%;
   -webkit-mask-image: radial-gradient(110% 100% at 50% 42%, #000 55%, transparent 100%);
   mask-image: radial-gradient(110% 100% at 50% 42%, #000 55%, transparent 100%);
+}
+
+/* On phones and tablets it stood between the phone number and the form; the form comes first. */
+@media (max-width: 1023px) {
+  .art--villa-dusk {
+    display: none;
+  }
 }
 
 /* ---------- Reviews: the living room, bottom right, under everything ---------- */
@@ -165,4 +184,48 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* ---------- Founder: the ground-floor plan, top right, behind the name ---------- */
+
+/* Wide screens only: on a phone the portrait and the name already fill the screen, and on a
+   small laptop the name reaches the right edge, so the sheet would run straight through it. */
+.art--plan {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .art--plan {
+    position: absolute;
+    top: clamp(24px, 4.5svh, 56px);
+    right: clamp(24px, 3vw, 64px);
+    z-index: 0;
+    display: block;
+    width: clamp(460px, 46vw, 900px);
+    opacity: 0.7;
+    /* Whole in its top right corner, where the panel was bare; it thins out towards the
+       name and is gone before it reaches the paragraph. */
+    -webkit-mask-image: linear-gradient(222deg, #000 36%, rgba(0, 0, 0, 0.3) 58%, transparent 80%), linear-gradient(180deg, #000 68%, transparent 94%);
+    mask-image: linear-gradient(222deg, #000 36%, rgba(0, 0, 0, 0.3) 58%, transparent 80%), linear-gradient(180deg, #000 68%, transparent 94%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+}
+
+/* ---------- Selected projects: the front elevation, above the heading ---------- */
+
+/* Only where the row is pinned, wide enough for the sheet to read and tall enough to leave air above it. */
+.art--elevation {
+  display: none;
+}
+
+@media (min-width: 1024px) and (min-height: 720px) {
+  .gallery--pinned .art--elevation {
+    display: block;
+    width: 100%;
+    margin: 0 0 clamp(20px, 4svh, 48px) -3%;
+    opacity: 0.6;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 88%, transparent);
+  }
 }

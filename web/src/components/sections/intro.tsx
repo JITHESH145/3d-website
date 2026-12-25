@@ -7,9 +7,8 @@ import { site } from "@/content/site";
 import { gsap, motion, SplitText, useGSAP } from "@/lib/gsap";
 import "./sections.css";
 
-// TODO(client): homes handed over and years building. A numbers strip goes here once
-// the owner confirms figures he can stand behind. Until then the section names the
-// towns instead of counting the site's own lists.
+// The owner's two figures (years building, projects completed) are shown in About, from
+// site.stats; this section names the towns.
 export function Intro() {
   const rootRef = useRef<HTMLElement>(null);
 

@@ -254,6 +254,15 @@
   padding-block: var(--section-pad);
 }
 
+/* Phones: the heading and the swiped row sit in the middle of their screen, not at its top. */
+@media (max-width: 767px) {
+  .gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+  }
+}
+
 .gallery__viewport {
   margin-top: 40px;
   /* Phones: a plain swipeable row. */
@@ -393,17 +402,22 @@
  */
 .gallery--pinned {
   --row-start: max(var(--gutter), (100vw - var(--wrap-max)) / 2);
+  /* How much taller the screen gets once a phone's address bar has gone. */
+  --bar: calc(var(--screen-h) - 100svh);
   position: relative;
-  height: 100vh;
-  height: 100svh;
-  padding-block: calc(var(--nav-top) + var(--nav-height) + 28px) 40px;
-  /* The row runs far off to the right; it must not widen the page. */
-  overflow-x: clip;
+  /* The ground runs to the bottom of the tall screen; the row keeps the short screen's
+     height, so nothing is cut off under the bar and nothing resizes when it moves. */
+  height: var(--screen-h);
+  padding-block: calc(var(--nav-top) + var(--nav-height) + 28px) calc(40px + var(--bar));
+  /* The row runs far off to the right. It is cut at the section's sides by its outline, not
+     by overflow: with overflow-x: clip, Chrome reports a full-screen layout shift each time
+     the pin engages or lets go. html's own overflow-x (globals.css) keeps the page's width. */
+  clip-path: inset(-100vh 0);
 }
 
 .gallery--pinned .gallery__head {
   position: absolute;
-  bottom: 40px;
+  bottom: calc(40px + var(--bar));
   left: var(--row-start);
   width: 36vw;
   margin: 0;

@@ -89,8 +89,9 @@ export function SiteNav() {
         <div className="site-nav__bar">
           <div className="site-nav__glass glass" aria-hidden="true" data-nav-glass />
           <Link className="site-nav__logo" href="/" aria-label={`${site.name}, home`} data-nav-await>
-            <Image className="site-nav__mark" src="/brand/mark.png" alt="" width={72} height={72} data-nav-mark />
-            <Image className="site-nav__wordmark" src="/brand/wordmark.png" alt="" width={240} height={44} />
+            {/* On the first screen of every page, so neither waits to be scrolled to. */}
+            <Image className="site-nav__mark" src="/brand/mark.png" alt="" width={72} height={72} loading="eager" data-nav-mark />
+            <Image className="site-nav__wordmark" src="/brand/wordmark.png" alt="" width={240} height={44} loading="eager" />
           </Link>
 
           <nav className="site-nav__links" aria-label="Sections" data-nav-await>

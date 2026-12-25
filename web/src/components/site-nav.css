@@ -109,7 +109,8 @@
   min-height: 44px;
   padding: 0 14px;
   border: 1px solid rgba(243, 239, 233, 0.16);
-  border-radius: var(--radius-md);
+  /* A pill, like the bar it sits in and the button beside it. */
+  border-radius: 999px;
   background: none;
   color: var(--color-paper);
   cursor: pointer;
@@ -162,6 +163,14 @@
   .site-nav__wordmark {
     width: 76px;
     height: auto;
+  }
+}
+
+/* At 320px there is no room for it at all: the mark alone stands for the name (the link is
+   still named for screen readers). */
+@media (max-width: 339px) {
+  .site-nav__wordmark {
+    display: none;
   }
 }
 

@@ -4,9 +4,10 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import "./liquid-glass.css";
 
-/** Panels that stand over the picture and are few enough to bend it. */
-const BENDS = ".site-nav__glass, .house__stages, .intro__chip";
-const LIT = ".glass, .gallery__all, .about__card";
+/** The two pieces that stand over the picture and are large enough for a bent edge to read: the bar and the villa's stage card. */
+const BENDS = ".site-nav__glass, .house__stages";
+/** The pieces that take light under the pointer: panels and the one linked card (see the tiers in liquid-glass.css). */
+const LIT = '.glass:not(.glass--on-photo, .review), .gallery__all, [data-lg="panel"]';
 
 const SVG = "http://www.w3.org/2000/svg";
 /** How far in from the edge the glass curves, and how far it moves the picture there (px). */
