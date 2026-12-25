@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { nameFromCredential, renderGoogleButton } from "@/lib/reviews/google-client";
+import { nameFromCredential, renderGoogleButton, signOutOfGoogle } from "@/lib/reviews/google-client";
 import { EnquiriesAdmin } from "./enquiries-admin";
 import "@/components/sections/sections.css";
 import "./admin.css";
@@ -19,7 +19,6 @@ type AdminReview = {
   created: string;
 };
 
-const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
 const TABS: { value: Status; label: string }[] = [
   { value: "pending", label: "Waiting" },
   { value: "approved", label: "On the website" },
@@ -29,10 +28,17 @@ const TABS: { value: Status; label: string }[] = [
 /**
  * The owner's admin area: sign in with a Google account listed in REVIEW_ADMIN_EMAILS,
  * then manage reviews and enquiries. Not linked from the site and not indexed.
+ *
+ * This page is only a shell and is public like any other page. It holds no reviews or
+ * enquiries: each one comes from /api/reviews/admin or /api/enquiries/admin, and those
+ * check the Google sign-in on the server on every request (lib/reviews/moderator.ts).
+ * The sign-in is kept in memory only, never in a cookie or in browser storage, so it is
+ * gone when the tab is closed or reloaded.
  */
 export function ReviewsAdmin() {
   const [credential, setCredential] = useState("");
   const [signIn, setSignIn] = useState<"google" | "dev" | null | undefined>(undefined);
+  const [clientId, setClientId] = useState("");
   const [devEmail, setDevEmail] = useState("");
   const [tab, setTab] = useState<Status>("pending");
   const [reviews, setReviews] = useState<AdminReview[]>([]);
@@ -45,16 +51,27 @@ export function ReviewsAdmin() {
   useEffect(() => {
     fetch("/api/reviews")
       .then((response) => response.json())
-      .then((json) => setSignIn(json.signIn ?? null))
+      .then((json) => {
+        setClientId(typeof json.clientId === "string" ? json.clientId : "");
+        setSignIn(json.signIn ?? null);
+      })
       .catch(() => setSignIn(null));
   }, []);
 
   useEffect(() => {
-    if (credential || signIn !== "google" || !buttonRef.current) return;
-    renderGoogleButton(buttonRef.current, GOOGLE_CLIENT_ID, setCredential).catch(() =>
+    if (credential || signIn !== "google" || !clientId || !buttonRef.current) return;
+    renderGoogleButton(buttonRef.current, clientId, setCredential).catch(() =>
       setMessage("Google sign-in could not be reached."),
     );
-  }, [credential, signIn]);
+  }, [credential, signIn, clientId]);
+
+  const signOut = () => {
+    signOutOfGoogle();
+    setCredential("");
+    setReviews([]);
+    setReplying(null);
+    setMessage("");
+  };
 
   const call = useCallback(
     async (method: "GET" | "PATCH" | "DELETE", body?: object) => {
@@ -74,7 +91,12 @@ export function ReviewsAdmin() {
 
   /** A failed request: an expired sign-in sends the moderator back to the sign-in button. */
   const fail = useCallback((error: Error & { status?: number }) => {
-    if (error.status === 401) setCredential("");
+    // 401: the sign-in has expired. 403: this account is not an administrator. Either way,
+    // back to the sign-in button with nothing from the lists left on screen.
+    if (error.status === 401 || error.status === 403) {
+      setCredential("");
+      setReviews([]);
+    }
     setMessage(error.message);
   }, []);
 
@@ -143,7 +165,9 @@ export function ReviewsAdmin() {
               <p>Sign in with the owner&apos;s Google account.</p>
               <div ref={buttonRef} />
             </>
-          ) : (
+          ) : process.env.NODE_ENV === "production" ? null : (
+            // The made-up sign-in, for local testing. Written as a direct comparison so a
+            // production build removes this branch from the code sent to browsers.
             <form
               onSubmit={(event) => {
                 event.preventDefault();
@@ -157,13 +181,17 @@ export function ReviewsAdmin() {
               </button>
             </form>
           )}
-          {message ? <p className="field__error">{message}</p> : null}
+          {message ? (
+            <p className="field__error" role="alert">
+              {message}
+            </p>
+          ) : null}
         </section>
       ) : (
         <section>
           <p className="admin__who">
             Signed in as {nameFromCredential(credential)}.{" "}
-            <button className="admin__link" type="button" onClick={() => setCredential("")}>
+            <button className="admin__link" type="button" onClick={signOut}>
               Sign out
             </button>
           </p>
@@ -198,7 +226,11 @@ export function ReviewsAdmin() {
               </button>
             ))}
           </div>
-          {message ? <p className="field__error">{message}</p> : null}
+          {message ? (
+            <p className="field__error" role="alert">
+              {message}
+            </p>
+          ) : null}
           {!reviews.length ? <p>Nothing here.</p> : null}
           <ul className="admin__list">
             {reviews.map((review) => (

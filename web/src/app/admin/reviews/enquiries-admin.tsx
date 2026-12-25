@@ -14,7 +14,7 @@ export function EnquiriesAdmin({ credential, onFail }: { credential: string; onF
     async (method: "GET" | "PATCH" | "DELETE", body?: object) => {
       const response = await fetch("/api/enquiries/admin", {
         method,
-        headers: { Authorization: `Bearer ${credential}`, "Content-Type": "application/json" },
+        headers: { Authorization: `Bearer ${credential}`, ...(body ? { "Content-Type": "application/json" } : {}) },
         body: body ? JSON.stringify(body) : undefined,
       });
       const json = await response.json().catch(() => ({}));
@@ -29,7 +29,7 @@ export function EnquiriesAdmin({ credential, onFail }: { credential: string; onF
   const fail = useCallback(
     (reason: Error & { status?: number }) => {
       setError(reason.message);
-      if (reason.status === 401) onFail(reason);
+      if (reason.status === 401 || reason.status === 403) onFail(reason);
     },
     [onFail],
   );
