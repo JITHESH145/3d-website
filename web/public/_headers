@@ -1,0 +1,27 @@
+# Cloudflare serves the files in public/ itself, so the headers in next.config.ts never
+# reach them. Keep the two in step.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/frames/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
+
+/zoom/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
+
+/brand/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
+
+/photos/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
+
+/villa/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000
+
+/draco/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=31536000

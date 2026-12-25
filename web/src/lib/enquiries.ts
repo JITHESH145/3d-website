@@ -26,7 +26,9 @@ const mem = () => (store.__enquiries ??= { rows: [], next: 1 });
 
 /** The visitor's address, scrambled with a server secret, so the limit works without keeping the address itself. */
 export function visitorCode(request: Request) {
-  const address = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  // Cloudflare sets the first header itself; a visitor can fake the second there.
+  const address =
+    request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
   return createHmac("sha256", reviewsConfig().d1.token || "development").update(address).digest("hex").slice(0, 32);
 }
 

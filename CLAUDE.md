@@ -53,12 +53,12 @@ file, even to tidy up. Copy into `web/public` and rename the copy.
 - Taste Skill's state (`.taste-skill/`) lives inside `web/`, never at the root.
 
 Git: the repo is at this root. Raw material is gitignored and stays on the user's
-machine; only `web/` and the root docs are committed. On Vercel the project root
+machine; only `web/` and the root docs are committed. In Cloudflare the project's root
 directory is `web`.
 
 ## Stack
 
-- Next.js (App Router), TypeScript, Tailwind CSS, deployed on Vercel, scaffolded in `web/`.
+- Next.js (App Router), TypeScript, Tailwind CSS, deployed on Cloudflare Workers, scaffolded in `web/`.
 - Reviews and enquiries live in Cloudflare D1. Project content lives in one typed file, `web/src/content/projects.ts`,
   so it can move to a CMS later without touching components.
 - Frames and chosen photos are copied into `web/public` with lowercase, no-space names.
@@ -240,8 +240,12 @@ unfinished or unverified.
 - `ffmpeg` was still missing in phase 4. The loops in `web/public/loops` were cut with
   a Swift/AVFoundation script (540px wide, muted H.264, 3 to 5 seconds, 220 to 460KB).
   Three reels remain unreviewed because AVFoundation cannot decode them.
-- The project route sets `export const instant = false`: Cache Components otherwise
-  demands a Suspense shell around `params`, and every project is prerendered anyway.
+- Hosting (2026-12-25): Cloudflare Workers through `@opennextjs/cloudflare`
+  (`wrangler.jsonc`, `open-next.config.ts`). `npm run cf:build` builds, `npm run cf:preview`
+  runs it in Cloudflare's local runtime. Cache Components is off because the adapter does
+  not fully support it. Files in `public/` get their headers from `public/_headers`, not
+  `next.config.ts`; keep both in step. Free plan limits: 3 MB compressed server code (1.6 now),
+  25 MB a file. The adapter needs Next 16.5.2 or newer.
 - A ScrollTrigger refresh rewinds and replays a scrubbed timeline silently. Any state
   derived from its progress (the hero's "settled" flag) must be re-read in `onRefresh`.
   In phase 5 the low-power fallback changed the page's length, refreshed everything,

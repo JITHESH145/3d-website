@@ -95,7 +95,7 @@ export function SiteNav() {
 
           <nav className="site-nav__links" aria-label="Sections" data-nav-await>
             {LINKS.map((link) => (
-              <Link className="site-nav__link type-label" key={link.href} href={link.href}>
+              <Link className="site-nav__link type-label" key={link.href} href={link.href} prefetch={false}>
                 {link.label}
               </Link>
             ))}
@@ -131,7 +131,7 @@ export function SiteNav() {
     <nav className="site-menu" id="site-menu" aria-label="Sections" hidden={!menuOpen}>
       <div className="wrap site-menu__inner">
         {LINKS.map((link) => (
-          <Link className="site-menu__link type-headline" key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>
+          <Link className="site-menu__link type-headline" key={link.href} href={link.href} prefetch={false} onClick={() => setMenuOpen(false)}>
             {link.label}
           </Link>
         ))}

@@ -233,7 +233,7 @@ export function Reviews() {
                   {sending ? "Sending…" : "Submit review"}
                 </button>
                 <p className="reviews__muted">
-                  By sending it you agree to show your review here. <Link href="/privacy">What we keep</Link>
+                  By sending it you agree to show your review here. <Link href="/privacy" prefetch={false}>What we keep</Link>
                 </p>
               </form>
             ) : (

@@ -8,8 +8,8 @@ const longLived = [
 ];
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components stays off: Cloudflare's adapter does not fully support it, and every
+  // page here is prebuilt anyway.
   images: {
     formats: ["image/avif", "image/webp"],
   },

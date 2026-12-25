@@ -8,9 +8,8 @@ import { getProject, projects } from "@/content/projects";
 import { primaryPhone, whatsappHref } from "@/content/site";
 import "./project.css";
 
-// Every project is prerendered from the list below, so there is no slow first visit
-// for a loading shell to cover. This tells Next not to demand one.
-export const instant = false;
+// Every project is prebuilt from the list below; any other address is a 404.
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));

@@ -237,7 +237,7 @@ export function Contact() {
 
       <div className="wrap contact__foot">
         <p>
-          {site.name} · <Link href="/privacy">Privacy</Link>
+          {site.name} · <Link href="/privacy" prefetch={false}>Privacy</Link>
         </p>
         <p>
           Stork model by{" "}
