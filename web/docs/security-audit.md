@@ -266,8 +266,9 @@ None.
   On a custom domain a WAF rate-limiting rule for `/api/*` is a further layer; WAF rules do
   not exist on `workers.dev`.
 - **Lead's follow-up: done.** `wrangler.jsonc` now declares `API_LIMITER` (30 requests in 60
-  seconds per visitor and location). Whether it counts in the deployed runtime is checked
-  after the release and recorded in `launch-report.md`.
+  seconds per visitor and location). Cloudflare accepted it on 2026-12-26. Whether it counts
+  in the deployed runtime could not be observed: while no database is set up the routes
+  answer 503 before they reach the limiter (`launch-report.md`, section 9).
 - **Verification:** against wrangler's local limiter: 30 pass, the next 10 are refused,
   another visitor is unaffected, a failing limiter lets requests through. Not verified in
   the real runtime.
