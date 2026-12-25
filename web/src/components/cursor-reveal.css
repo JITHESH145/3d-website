@@ -1,0 +1,46 @@
+/*
+ * The liquid cursor reveal (components/cursor-reveal.tsx).
+ *
+ * One layer per section, painted above the section's ground and below everything in it:
+ * text, photographs, drawings and controls keep their own layers and are never touched.
+ * Nothing here applies until the script has switched the effect on, and removing the
+ * component removes all of it.
+ */
+
+/* A toned section keeps its own stacking order, so a layer at -1 lands on its ground. */
+html[data-cursor-reveal="on"] [data-tone]:not([data-tone="paper"], [data-cursor-reveal="off"]) {
+  isolation: isolate;
+}
+
+/* The gallery is the one toned section that is not positioned. */
+html[data-cursor-reveal="on"] [data-tone][data-cursor-reveal-host="static"] {
+  position: relative;
+}
+
+/* The section's own shape, rounded corners and tilt included: nothing drawn leaves it. */
+.cursor-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  contain: strict;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Screen-sized, and held still on the screen by the script while the section moves under it. */
+.cursor-reveal__canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-reveal {
+    display: none;
+  }
+}
