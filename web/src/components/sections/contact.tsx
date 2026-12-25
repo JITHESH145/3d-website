@@ -47,8 +47,13 @@ export function Contact() {
     if (field("phone").replace(/\D/g, "").length < 10) next.phone = "Write a phone number with at least 10 digits.";
     setErrors(next);
     setOutcome(null);
-    if (next.name || next.phone) return null;
-    return { name: field("name"), phone: field("phone"), plan: field("plan"), message: field("message"), website: field("website") };
+    if (next.name || next.phone) {
+      // Take the visitor to the first field that needs attention, once its message is on the page.
+      const first = formRef.current.querySelector<HTMLElement>(next.name ? "#contact-name" : "#contact-phone");
+      requestAnimationFrame(() => first?.focus());
+      return null;
+    }
+    return { name: field("name"), phone: field("phone"), plan: field("plan"), message: field("message"), check: field("fn_check") };
   };
 
   const openWhatsApp = () => {
@@ -199,8 +204,8 @@ export function Contact() {
           {/* Hidden from people; only robots fill it in. */}
           <div className="visually-hidden" aria-hidden="true">
             <label>
-              Website
-              <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+              Leave this empty
+              <input name="fn_check" type="text" tabIndex={-1} autoComplete="off" />
             </label>
           </div>
           <div className="contact__buttons">

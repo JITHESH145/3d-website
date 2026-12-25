@@ -2482,8 +2482,11 @@ export function mountSylva(THREE, ctx) {
      on. Each root is modelled in its own 10-unit-wide box and scaled into
      place around a pinned landmark, exactly as the artwork was. */
   function layout() {
-    W = hero.clientWidth; H = hero.clientHeight;
-    renderer.setSize(W, H, false);
+    /* Future Nest: a phone fires `resize` every time its address bar moves, though this
+       box keeps its size (vines.css). Setting the drawing buffer again, even to the same
+       size, wipes it, so only do it when the box really has changed. */
+    var w = hero.clientWidth, h = hero.clientHeight;
+    if (w !== W || h !== H) { W = w; H = h; renderer.setSize(W, H, false); }
     camera.fov = 2 * Math.atan((H / 2) / DIST) * 180 / Math.PI;
     camera.aspect = W / H;
     camera.updateProjectionMatrix();

@@ -1,12 +1,12 @@
 .backdrop {
   position: fixed;
-  top: 0;
+  /* Hung from the bottom edge like the vines in front of it (vines.css), so the two move as one. */
+  bottom: 0;
   left: 0;
   z-index: 0;
   width: 100%;
   /* The tallest the screen gets, so a phone's address bar sliding away never resizes the picture. */
-  height: 100vh;
-  height: 100lvh;
+  height: var(--screen-h);
   overflow: hidden;
   background: var(--color-ink);
   pointer-events: none;

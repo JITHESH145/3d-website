@@ -11,12 +11,13 @@ type PublicReview = { id: number; name: string; rating: number; body: string; re
 type ReviewData = {
   open: boolean;
   signIn: "google" | "dev" | null;
+  /** The site's Google client ID, when sign-in is by Google. */
+  clientId?: string | null;
   reviews: PublicReview[];
   summary: { count: number; average: number | null };
 };
 type Step = "idle" | "signin" | "form" | "sent";
 
-const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
 const BODY_MIN = 20;
 const BODY_MAX = 1200;
 const RATING_WORDS = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
@@ -52,7 +53,10 @@ export function Reviews() {
   const [body, setBody] = useState("");
   const [error, setError] = useState<{ field?: string; message: string } | null>(null);
   const [sending, setSending] = useState(false);
+  const [replaced, setReplaced] = useState(false);
   const buttonRef = useRef<HTMLDivElement>(null);
+  const writeRef = useRef<HTMLDivElement>(null);
+  const shownStep = useRef<Step>("idle");
 
   useEffect(() => {
     let alive = true;
@@ -72,16 +76,27 @@ export function Reviews() {
   }, []);
 
   // Google's button, drawn once the visitor asks to write a review.
+  const clientId = data?.clientId ?? "";
   useEffect(() => {
-    if (step !== "signin" || data?.signIn !== "google" || !buttonRef.current) return;
-    renderGoogleButton(buttonRef.current, GOOGLE_CLIENT_ID, onCredential).catch(() =>
+    // The server only offers Google sign-in when it has a client ID, so there is always one here.
+    if (step !== "signin" || data?.signIn !== "google" || !clientId || !buttonRef.current) return;
+    renderGoogleButton(buttonRef.current, clientId, onCredential).catch(() =>
       setError({ message: "Google sign-in could not be reached. Check your connection and try again." }),
     );
-  }, [step, data?.signIn, onCredential]);
+  }, [step, data?.signIn, clientId, onCredential]);
+
+  // Each step replaces the last one's controls, so the keyboard and screen readers are taken to
+  // the new step's first stop. Without this, focus falls back to the top of the page.
+  useEffect(() => {
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+    writeRef.current?.querySelector<HTMLElement>("[data-step-focus]")?.focus({ preventScroll: true });
+  }, [step]);
 
   const signOut = () => {
     signOutOfGoogle();
     setCredential("");
+    setError(null);
     setStep("idle");
   };
 
@@ -100,10 +115,15 @@ export function Reviews() {
       });
       const json = await response.json().catch(() => ({}));
       if (!response.ok) {
-        if (response.status === 401) setStep("signin");
+        // An expired sign-in: back to the sign-in step. What was written stays in the form.
+        if (response.status === 401) {
+          setCredential("");
+          setStep("signin");
+        }
         setError({ field: json.field, message: json.error ?? "Your review could not be sent. Please try again." });
         return;
       }
+      setReplaced(json.replaced === true);
       setStep("sent");
     } catch {
       setError({ message: "Your review could not be sent. Check your connection and try again." });
@@ -126,7 +146,7 @@ export function Reviews() {
           </h2>
 
           {summary && summary.count > 0 && summary.average !== null ? (
-            <div className="reviews__score" aria-label={`Rated ${summary.average.toFixed(1)} out of 5 from ${summary.count} reviews`}>
+            <div className="reviews__score" aria-label={`Rated ${summary.average.toFixed(1)} out of 5 from ${summary.count} ${summary.count === 1 ? "review" : "reviews"}`}>
               <span className="reviews__average">{summary.average.toFixed(1)}</span>
               <span className="reviews__score-meta">
                 <Stars value={summary.average} size={20} />
@@ -142,7 +162,7 @@ export function Reviews() {
           )}
 
           {/* Writing a review */}
-          <div className="reviews__write glass" aria-live="polite" hidden={data ? !data.open : undefined}>
+          <div className="reviews__write glass" aria-live="polite" hidden={data ? !data.open : undefined} ref={writeRef}>
             {!data ? (
               <p className="reviews__muted">{loadFailed ? "Reviews could not be loaded right now." : "Loading reviews…"}</p>
             ) : !data.open ? (
@@ -150,32 +170,47 @@ export function Reviews() {
             ) : step === "idle" ? (
               <>
                 <p className="reviews__prompt">Built or renovated with Future Nest? Tell other homeowners how it went.</p>
-                <button className="btn btn--primary" type="button" onClick={() => setStep("signin")}>
+                <button className="btn btn--primary" type="button" onClick={() => setStep("signin")} data-step-focus>
                   <StarIcon />
                   Write a review
                 </button>
               </>
             ) : step === "signin" ? (
               <>
-                <p className="reviews__prompt">Sign in with Google so we know each review comes from a real person. We show your first name and last initial only.</p>
+                <p className="reviews__prompt" tabIndex={-1} data-step-focus>
+                  Sign in with Google so we know each review comes from a real person. We show your first name and last initial only.
+                </p>
                 {data.signIn === "google" ? (
                   <div className="reviews__google" ref={buttonRef} />
-                ) : (
+                ) : process.env.NODE_ENV !== "production" ? (
+                  // The made-up sign-in, for local testing. Written as a direct comparison so a
+                  // production build removes this branch from the code sent to browsers.
                   <button className="btn btn--quiet" type="button" onClick={() => onCredential("dev:Local Tester:tester@example.com")}>
                     Sign in (local test only)
                   </button>
-                )}
-                {error ? <p className="field__error">{error.message}</p> : null}
-                <button className="reviews__link" type="button" onClick={() => setStep("idle")}>
+                ) : null}
+                {error ? (
+                  <p className="field__error" role="alert">
+                    {error.message}
+                  </p>
+                ) : null}
+                <button
+                  className="reviews__link"
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setStep("idle");
+                  }}
+                >
                   Cancel
                 </button>
               </>
             ) : step === "form" ? (
               <form className="reviews__form" onSubmit={submit} noValidate>
-                <p className="reviews__muted">
+                <p className="reviews__muted" tabIndex={-1} data-step-focus>
                   Signed in as {signedInAs || "your Google account"}.{" "}
                   <button className="reviews__link" type="button" onClick={signOut}>
-                    Not you?
+                    Not you? Sign out
                   </button>
                 </p>
                 <fieldset className="reviews__rating" aria-describedby={error?.field === "rating" ? "review-rating-error" : undefined}>
@@ -189,7 +224,10 @@ export function Reviews() {
                           name="rating"
                           value={n}
                           checked={rating === n}
-                          onChange={() => setRating(n)}
+                          onChange={() => {
+                            setRating(n);
+                            if (error?.field === "rating") setError(null);
+                          }}
                         />
                         <StarIcon width={30} height={30} filled={n <= (hover || rating)} />
                         <span className="visually-hidden">
@@ -202,7 +240,7 @@ export function Reviews() {
                     </span>
                   </div>
                   {error?.field === "rating" ? (
-                    <p className="field__error" id="review-rating-error">
+                    <p className="field__error" id="review-rating-error" role="alert">
                       {error.message}
                     </p>
                   ) : null}
@@ -217,17 +255,28 @@ export function Reviews() {
                     rows={5}
                     maxLength={BODY_MAX}
                     value={body}
-                    onChange={(event) => setBody(event.target.value)}
+                    onChange={(event) => {
+                      setBody(event.target.value);
+                      if (error?.field === "body") setError(null);
+                    }}
                     placeholder="What did we build or fit for you, and how was it working with us?"
                     aria-invalid={error?.field === "body" ? true : undefined}
                     aria-describedby="review-body-hint"
                   />
                   <p className="reviews__hint type-label" id="review-body-hint">
-                    {error?.field === "body" ? <span className="field__error">{error.message} </span> : null}
+                    {error?.field === "body" ? (
+                      <span className="field__error" role="alert">
+                        {error.message}{" "}
+                      </span>
+                    ) : null}
                     {body.trim().length}/{BODY_MAX}
                   </p>
                 </div>
-                {error && !error.field ? <p className="field__error">{error.message}</p> : null}
+                {error && !error.field ? (
+                  <p className="field__error" role="alert">
+                    {error.message}
+                  </p>
+                ) : null}
                 <button className="btn btn--primary" type="submit" disabled={sending}>
                   {sending ? "Sending…" : "Submit review"}
                 </button>
@@ -236,8 +285,10 @@ export function Reviews() {
                 </p>
               </form>
             ) : (
-              <p className="reviews__prompt" role="status">
-                Thank you. Your review will appear here once our team has checked it.
+              <p className="reviews__prompt" role="status" tabIndex={-1} data-step-focus>
+                {replaced
+                  ? "Thank you. Your new review has replaced your earlier one, and will appear here once our team has checked it."
+                  : "Thank you. Your review will appear here once our team has checked it."}
               </p>
             )}
           </div>

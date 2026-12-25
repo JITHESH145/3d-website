@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
+import { Art } from "@/components/art";
 import { ArrowIcon } from "@/components/icons";
 import { sitePhotos } from "@/content/photos";
 import { projects } from "@/content/projects";
@@ -71,7 +72,9 @@ export function ProjectsGallery() {
   return (
     <section className="gallery" id="projects" data-tone="ink" ref={rootRef} aria-labelledby="projects-title">
       <div className="wrap gallery__head" data-gallery-head>
-        <h2 className="section__title type-headline" id="projects-title" data-ink>
+        {/* The front elevation of the house whose plan stands behind the founder. Shown only where the row is pinned. */}
+        <Art name="elevation" className="art--elevation" />
+        <h2 className="section__title type-headline" id="projects-title" data-ink="early">
           Selected projects
         </h2>
         <p className="section__lead type-body-lg">Finished homes and fit-outs from our own sites.</p>

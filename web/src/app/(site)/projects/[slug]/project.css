@@ -1,5 +1,14 @@
+/* The words stand straight on the background picture, so it is dimmed behind them the way
+   the intro dims it: deepest on the left under the text, lighter towards the photograph. */
 .project {
   padding-block: calc(var(--nav-top) + var(--nav-height) + 40px) var(--section-pad);
+  background: rgba(5, 11, 14, 0.66);
+}
+
+@media (min-width: 1024px) {
+  .project {
+    background: linear-gradient(90deg, rgba(5, 11, 14, 0.9), rgba(5, 11, 14, 0.74) 46%, rgba(5, 11, 14, 0.34));
+  }
 }
 
 .project__back {

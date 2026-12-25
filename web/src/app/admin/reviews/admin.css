@@ -18,6 +18,9 @@
 }
 
 .admin__link {
+  /* Tall enough for a thumb. */
+  min-height: 44px;
+  padding: 0 4px;
   border: 0;
   background: none;
   color: var(--color-copper-bright);

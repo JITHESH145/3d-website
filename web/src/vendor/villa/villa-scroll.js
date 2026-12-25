@@ -4,7 +4,8 @@
 // Vendored from the Blender construction-animation package ("assets movable"). The only
 // change: the default asset folder is the site's /villa/ instead of a URL built from
 // import.meta.url, which the bundler would try to resolve as a file. The site passes
-// assetBase and dracoPath itself (components/house/villa-view.ts).
+// assetBase and dracoPath itself (components/house/house-section.tsx).
+// Future Nest: one addition, setActive() on the returned object; without it nothing changes.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
@@ -179,6 +180,7 @@ export async function createVillaScroll(container, options = {}) {
 
   let dirty = true;
   let manual = 0, shown = -1, applied = -1, stage = null, disposed = false, raf = 0, last = performance.now(), ripple = 0;
+  let active = true;                // Future Nest: see setActive
   function resize() {
     const w = Math.max(1, container.clientWidth), h = Math.max(1, container.clientHeight);
     const pr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : opt.maxPixelRatio, Math.sqrt(opt.maxPixels / (w * h)));
@@ -256,6 +258,14 @@ export async function createVillaScroll(container, options = {}) {
     getProgress: () => shown,
     setProgress(p, immediate = false) { manual = clamp01(p); if (immediate) shown = manual; },
     refresh() { applied = -1; dirty = true; },
+    // Future Nest: the page stops the loop while the section is far off screen, so the finished
+    // villa's water does not keep the graphics card busy under the rest of the site. On by default.
+    setActive(on) {
+      if (disposed || !!on === active) return;
+      active = !!on;
+      cancelAnimationFrame(raf);
+      if (active) { last = performance.now(); raf = requestAnimationFrame(tick); }
+    },
     render() { composer.render(); },
     dispose() {
       disposed = true; cancelAnimationFrame(raf); ro.disconnect();

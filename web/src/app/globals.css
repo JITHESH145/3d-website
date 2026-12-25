@@ -46,6 +46,15 @@
   --nav-top: 12px;
   --nav-height: 60px;
   --section-pad: clamp(80px, 11vh, 150px);
+  /*
+   * Screen height. A phone has two: with its address bar showing and without it. Layers
+   * and pinned screens that fill the screen take the taller one (--screen-h), so they
+   * never stop short of the bottom edge once the bar slides away. --foot is how much of
+   * that height the bar is covering right now: add it to the bottom offset of anything
+   * that must stay above the visible bottom edge.
+   */
+  --screen-h: 100vh;
+  --foot: 0px;
 
   /* Motion (CSS-driven feedback only; everything scripted goes through GSAP) */
   --dur-press: 90ms;
@@ -62,6 +71,13 @@
   --glass-edge: inset 0 1px 0 rgba(255, 190, 170, 0.26);
   --glass-shadow: 0 0 40px -22px rgba(255, 43, 71, 0.38), 0 24px 60px -32px rgba(0, 0, 0, 0.7);
   --glass-sheen: linear-gradient(135deg, rgba(255, 120, 100, 0.07), transparent 46%);
+}
+
+@supports (height: 100lvh) {
+  :root {
+    --screen-h: 100lvh;
+    --foot: calc(100lvh - 100dvh);
+  }
 }
 
 @media (max-width: 767px) {
@@ -87,6 +103,8 @@
 /* ---------- Base ---------- */
 
 html {
+  /* A pinned section is fixed to the screen, so body's own clip does not hold what hangs over its sides. */
+  overflow-x: clip;
   background: var(--color-ink);
   color: var(--color-paper);
   font-family: var(--font-sans);
@@ -476,4 +494,55 @@ main {
 
 [hidden] {
   display: none !important;
+}
+
+/* ---------- Status pages (app/not-found.tsx, app/error.tsx) ---------- */
+
+.status {
+  display: grid;
+  min-height: 100svh;
+  padding-block: 72px;
+  background: var(--color-ink);
+  place-items: center;
+}
+
+.status__inner {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+  max-width: 44rem;
+}
+
+.status__mark {
+  width: 56px;
+  height: 56px;
+}
+
+.status__code {
+  margin: 12px 0 0;
+  color: var(--color-copper);
+}
+
+.status h1 {
+  margin: 0;
+}
+
+.status__text {
+  max-width: 32em;
+  margin: 0;
+  color: var(--color-mist);
+}
+
+.status__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+@media (max-width: 479px) {
+  .status__actions,
+  .status__actions .btn {
+    width: 100%;
+  }
 }

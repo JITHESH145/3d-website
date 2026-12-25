@@ -3,16 +3,21 @@
  * screens, 760 on narrow ones (the scene's own two layouts). The stage always stands on
  * the foot of the screen, so the vines grow out of the bottom edge at any height and
  * their cut ends are never seen.
+ *
+ * The box hangs from the bottom edge and is as tall as the screen ever gets. A phone's
+ * screen grows when its address bar slides away: a box sized to the shorter screen and
+ * hung from the top stopped short of the new bottom edge and showed its cut end there.
+ * Hung from the bottom it follows that edge, and it never changes size, so the canvas is
+ * never rebuilt while the bar moves.
  */
 .vines {
   --u: calc(100vw / 1600);
   position: fixed;
-  top: 0;
+  bottom: 0;
   left: 0;
   z-index: 0;
   width: 100%;
-  height: 100vh;
-  height: 100svh;
+  height: var(--screen-h);
   overflow: hidden;
   opacity: var(--shown, 1);
   pointer-events: none;

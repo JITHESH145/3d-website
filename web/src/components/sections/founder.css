@@ -31,9 +31,15 @@
   color: var(--color-copper);
 }
 
+/* A dimension line under the name and role, as wide as the words it sits above. */
+.founder__rule {
+  max-width: min(100%, 42rem);
+  margin: 22px 0 0;
+}
+
 .founder__message {
   max-width: 24em;
-  margin: 28px 0 0;
+  margin: 22px 0 0;
   color: var(--color-mist);
   font-size: clamp(1.25rem, 1.05rem + 0.85vw, 1.75rem);
   line-height: 1.35;

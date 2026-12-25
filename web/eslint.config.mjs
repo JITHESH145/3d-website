@@ -5,14 +5,6 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
-  {
-    // The WebGL scene is imperative by nature: three.js objects are created once and
-    // then mutated every frame inside useFrame. That is exactly what this React
-    // Compiler rule forbids for ordinary component state, so it is off here only.
-    files: ["src/components/scene/**"],
-    rules: { "react-hooks/immutability": "off" },
-  },
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",

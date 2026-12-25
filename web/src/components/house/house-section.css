@@ -2,9 +2,14 @@
  * Blueprint to building.
  *
  * Default: a plain block (title, a still of the finished villa, four stages written
- * out). `.house--live` is added by script once the villa animation has loaded: the
- * section becomes one pinned screen with the villa's transparent canvas in
- * `.house__view`, clear of the title and the glass card.
+ * out). `.house--live` is added by script at mount where the scroll-driven version can
+ * run: the section becomes one pinned screen, the list's four stages become floating
+ * glass cards, and the rail, the drafting sheets and the villa's canvas appear.
+ *
+ * Live, the screen has three arrangements (the same three as in house-section.tsx):
+ *   stack  title and rail, the model, one card under it (phones, upright tablets)
+ *   wide   the model in the middle, cards on alternating sides (desktop)
+ *   low    a phone on its side: text on the left, the model on the right
  */
 
 .house {
@@ -12,7 +17,11 @@
   padding-block: var(--section-pad);
 }
 
-.house__view {
+/* Only the live version has these. */
+.house__shade,
+.house__story,
+.house__scene,
+.house__rail {
   display: none;
 }
 
@@ -67,6 +76,25 @@
   color: var(--color-mist);
 }
 
+/* What the model shows during the stage, as its own timeline names it. */
+.house__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  color: var(--color-mist);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  list-style: none;
+}
+
+/* The dot follows its step, so a wrapped line never starts with one. */
+.house__step:not(:last-child)::after {
+  margin-left: 8px;
+  content: "\00b7";
+}
+
 @media (min-width: 1024px) {
   .house__inner {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -74,11 +102,11 @@
     align-items: start;
   }
 
-  .house__title {
+  .house__head {
     grid-column: 1 / span 5;
   }
 
-  .house__stages {
+  .house__dock {
     grid-column: 1 / span 5;
     grid-row: 2;
   }
@@ -89,115 +117,692 @@
   }
 }
 
-/* ---------- Live: one pinned screen ---------- */
+/* ==========================================================================
+   Live: one pinned screen
+   ========================================================================== */
 
 .house--live {
-  height: 100vh;
-  height: 100svh;
+  /*
+   * A phone's screen has two heights. The section takes the taller (--screen-h), so it
+   * always reaches the bottom edge. Its contents are fitted to the shorter one, the
+   * screen with the address bar showing (--house-fit), and when the bar slides away
+   * the card follows the bottom edge down by --house-slack and the model re-centres by
+   * half of that. Both are offsets, so the canvas is never resized by the bar.
+   */
+  --house-fit: 100vh;
+  --house-slack: 0px;
+
+  height: var(--screen-h);
   padding-block: 0;
-  overflow: clip;
+  /* Clipped by its outline, not by overflow: with overflow: clip, Chrome on phones reports a
+     full-screen layout shift each time the pin engages or lets go, though nothing moves. What
+     hangs over the sides is kept from widening the page by overflow-x on html (globals.css). */
+  clip-path: inset(0);
+  /* A finger on the model or a card scrolls the page, as anywhere else. */
+  touch-action: pan-y pinch-zoom;
 }
 
-/* Phones: between the title and the one-stage card. */
-.house--live .house__view {
+@supports (height: 100svh) {
+  .house--live {
+    --house-fit: 100svh;
+    --house-slack: calc(var(--screen-h) - var(--foot) - 100svh);
+  }
+}
+
+/* ---------- Behind everything: a shade, then the drafting sheets ---------- */
+
+/* Keeps the words and the copper lines readable over the background picture. */
+.house--live .house__shade {
   position: absolute;
-  top: calc(var(--nav-top) + var(--nav-height) + 112px);
-  right: 0;
-  bottom: calc(24px + env(safe-area-inset-bottom) + 150px);
-  left: 0;
+  inset: 0;
+  z-index: 0;
   display: block;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 11, 14, 0.8) 0%,
+    rgba(5, 11, 14, 0.56) 30%,
+    rgba(5, 11, 14, 0.46) 56%,
+    rgba(5, 11, 14, 0.82) 100%
+  );
+  pointer-events: none;
 }
 
-/* Tablets: the card lists all four stages, so it stands taller. */
+.house--live .house__story {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* A setting-out grid, the slowest layer. */
+.house__grid {
+  position: absolute;
+  top: 0;
+  right: -24px;
+  left: -24px;
+  height: 114%;
+  background-image:
+    linear-gradient(rgba(227, 159, 113, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(227, 159, 113, 0.1) 1px, transparent 1px),
+    linear-gradient(rgba(227, 159, 113, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(227, 159, 113, 0.045) 1px, transparent 1px);
+  background-position: 50% 0;
+  background-size:
+    288px 288px,
+    288px 288px,
+    72px 72px,
+    72px 72px;
+}
+
+/* Drafting marks and fragments of the structure (public/art/house), drawn once and tiled. */
+.house__sheet {
+  position: absolute;
+  top: 0;
+  right: -24px;
+  left: -24px;
+  background-repeat: repeat;
+  background-size: 800px 1600px;
+}
+
+.house__sheet--marks {
+  height: 150%;
+  background-image: url("/art/house/setting-out.svg");
+  background-position: 50% 0;
+  opacity: 0.5;
+}
+
+/* The busier sheet is for screens with room around the model. */
+.house__sheet--details {
+  display: none;
+  height: 190%;
+  background-image: url("/art/house/structure-details.svg");
+  background-position: calc(50% + 330px) 200px;
+  opacity: 0.32;
+}
+
 @media (min-width: 768px) {
-  .house--live .house__view {
-    top: calc(var(--nav-top) + var(--nav-height) + 150px);
-    bottom: 300px;
+  .house__sheet--details {
+    display: block;
   }
 }
 
-/* Wide screens: the right of the screen, beside the title and the card. */
-@media (min-width: 1024px) {
-  .house--live .house__view {
-    top: calc(var(--nav-top) + var(--nav-height) + 16px);
-    bottom: 24px;
-    left: 38%;
-    right: var(--gutter);
+/*
+ * The model's eight stage names, set large and in outline. The layer travels its own
+ * height through the pin; each name sits where it will cross the middle of the screen
+ * while its stage is being built (--at is that moment, 0 to 1).
+ */
+.house__words {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 160%;
+}
+
+.house__word {
+  position: absolute;
+  top: calc(28% + var(--at) * 100%);
+  max-width: 88%;
+  color: transparent;
+  font-size: clamp(2.5rem, 2rem + 4.6vw, 6.5rem);
+  font-weight: 300;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  font-variation-settings: "wdth" 108;
+  text-wrap: balance;
+  -webkit-text-stroke: 1px rgba(227, 159, 113, 0.26);
+}
+
+@media (min-width: 768px) {
+  .house__word {
+    -webkit-text-stroke-color: rgba(227, 159, 113, 0.3);
   }
+}
+
+.house__word[data-side="start"] {
+  left: 5%;
+}
+
+.house__word[data-side="end"] {
+  right: 5%;
+  text-align: right;
+}
+
+/* ---------- The screen ---------- */
+
+.house--live .house__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  /* The plain version's grid starts its items at the top; here they fill the width. */
+  align-items: stretch;
+  gap: 0;
+  height: var(--house-fit);
+  padding-top: calc(var(--nav-top) + var(--nav-height) + 14px);
+  padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  /* The gaps between the pieces let the pointer through. */
+  pointer-events: none;
 }
 
 .house--live .house__still {
   display: none;
 }
 
-.house--live .house__inner {
+.house--live .house__head {
   position: relative;
-  grid-template-rows: auto minmax(0, 1fr);
-  height: 100%;
-  padding-block: calc(var(--nav-top) + var(--nav-height) + 24px) calc(24px + env(safe-area-inset-bottom));
-  /* The card and title sit over the drawing; the gaps between them let the pointer through. */
+  z-index: 3;
+  display: grid;
+  gap: 8px;
+}
+
+.house--live .house__title {
+  font-size: clamp(1.75rem, 8.4vw, 2.5rem);
+}
+
+/* A pool of shade under the title and rail, so the drawings pass behind them quietly. */
+.house--live .house__head::before {
+  position: absolute;
+  inset: -28px -32px -22px calc(var(--gutter) * -1);
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(5, 11, 14, 0.78), rgba(5, 11, 14, 0.5) 62%, transparent);
+  content: "";
   pointer-events: none;
 }
 
-.house--live .house__stages {
-  align-self: end;
-  gap: 0;
-  padding: 16px 18px;
+/* ---------- The rail: four marks on a line that fills ---------- */
+
+.house--live .house__rail {
+  position: relative;
+  display: block;
+  width: min(100%, 420px);
+  /* The line runs from the first mark's centre, so each mark sits on a quarter of it. */
+  padding: 8px 14px 8px 0;
   pointer-events: auto;
 }
 
-/* On a phone the card shows the current stage only; the house needs the room. */
-.house--live .house__stage {
-  display: none;
+.house__track {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 14px;
+  height: 1px;
+  background: rgba(243, 239, 233, 0.3);
 }
 
-.house--live .house__stage[data-active="true"] {
+/* Its end: the handover. */
+.house__track::after {
+  position: absolute;
+  top: -4px;
+  right: 0;
+  width: 1px;
+  height: 9px;
+  background: rgba(243, 239, 233, 0.5);
+  content: "";
+}
+
+.house__fill {
+  position: absolute;
+  top: -0.5px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--color-copper);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.house__marks {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.house__mark {
+  position: relative;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid rgba(243, 239, 233, 0.4);
+  border-radius: 999px;
+  background: #0a1418;
+  color: var(--color-paper);
+  cursor: pointer;
+  place-items: center;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out);
+}
+
+/* A finger gets 44px to land on. */
+.house__mark::after {
+  position: absolute;
+  /* 44px to touch: the button's 28, its border included, and 9 on every side. */
+  inset: -9px;
+  border-radius: 999px;
+  content: "";
+}
+
+.house__mark:focus-visible {
+  border-radius: 999px;
+}
+
+.house__mark[data-state="done"] {
+  border-color: var(--color-copper);
+  color: var(--color-copper-bright);
+}
+
+.house__mark[data-state="current"] {
+  border-color: var(--color-copper);
+  background: var(--color-copper);
+  color: var(--color-ink);
+  transform: scale(1.14);
+}
+
+@media (hover: hover) {
+  .house__mark:not([data-state="current"]):hover {
+    border-color: var(--color-copper-bright);
+    color: var(--color-copper-bright);
+  }
+}
+
+/* ---------- The model ---------- */
+
+.house--live .house__scene {
+  position: relative;
+  top: calc(var(--house-slack) / 2);
+  z-index: 1;
+  display: block;
+  flex: 1 1 0;
+  min-height: 0;
+  /* The canvas runs to the screen's edges; its corners are empty and may pass under the rail. */
+  margin: -10px calc(var(--gutter) * -1) 2px;
+}
+
+.house__drift,
+.house__tilt,
+.house__draft,
+.house__rise-inner {
+  position: absolute;
+  inset: 0;
+}
+
+.house--live .house__view {
+  position: absolute;
+  inset: 0;
+  /* Shown by script once the model has drawn its first frame. */
+  opacity: 0;
+}
+
+/*
+ * Until the model is ready, and if it never is: the finished villa as a faint ghost,
+ * and over it the same picture in full, uncovered from the ground up to a level line as
+ * the scroll goes. Two boxes moving against each other do the uncovering.
+ */
+.house__draft img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.house__ghost {
+  opacity: 0.22;
+}
+
+.house__rise {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-top: 1px solid rgba(227, 159, 113, 0.75);
+}
+
+.house__loading {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  display: none;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 14px 10px;
+  border-radius: 999px;
+  background: rgba(6, 12, 16, 0.78);
+  color: var(--color-paper);
+  white-space: nowrap;
+  translate: -50% 0;
+  justify-items: stretch;
+}
+
+.house[data-model="loading"] .house__loading {
   display: grid;
 }
 
-.house--live .house__stage[data-active="true"] .house__number {
+.house__loading-bar {
+  display: block;
+  height: 1px;
+  background: var(--color-copper);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+/* ---------- The cards ---------- */
+
+.house--live .house__dock {
+  position: relative;
+  top: var(--house-slack);
+  z-index: 3;
+}
+
+/* Stacked in one cell: the cell is as tall as the longest card, so the model's box never changes. */
+.house--live .house__deck {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.house--live .house__stage {
+  /* Denser than the site's other glass: the model's white marble can pass behind these words. */
+  --g-tint: rgba(6, 12, 16, 0.62);
+  --lg-filter: blur(10px) brightness(0.44) saturate(1.5);
+
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: end;
+  gap: 12px;
+  padding: 16px 18px 16px 16px;
+  -webkit-backdrop-filter: var(--lg-filter);
+  backdrop-filter: var(--lg-filter);
+  /* A card that is not showing takes no clicks. */
+  pointer-events: none;
+}
+
+.house--live .house__stage[data-active="true"] {
+  z-index: 1;
+  pointer-events: auto;
+}
+
+.house--live .house__number {
   border-color: var(--color-copper);
   background: var(--color-copper);
   color: var(--color-ink);
 }
 
-@media (min-width: 768px) {
-  .house--live .house__inner {
-    padding-block: calc(var(--nav-top) + var(--nav-height) + 48px) 48px;
-  }
+.house--live .house__text {
+  margin-top: 4px;
+  color: #c9d1d8;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
 
-  .house--live .house__stages {
-    gap: 14px;
-    width: min(100%, 420px);
-    padding: 22px 24px;
-  }
+.house--live .house__steps {
+  display: grid;
+  gap: 3px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(243, 239, 233, 0.14);
+  color: #b4bec7;
+}
 
-  /* With room to spare, all four stages stay listed and the current one opens. */
-  .house--live .house__stage {
-    display: grid;
-  }
+.house--live .house__step {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  transition: color var(--dur-base) var(--ease-out);
+}
 
-  .house--live .house__stage .house__text {
+/* A short line that lengthens for the step being built. */
+.house--live .house__step::after {
+  content: none;
+}
+
+.house--live .house__step::before {
+  flex: none;
+  width: 20px;
+  height: 1px;
+  background: currentColor;
+  content: "";
+  opacity: 0.55;
+  transform: scaleX(0.45);
+  transform-origin: 0 50%;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out);
+}
+
+.house--live .house__step[data-state="done"]::before {
+  transform: scaleX(1);
+}
+
+.house--live .house__step[data-state="current"] {
+  color: var(--color-copper-bright);
+}
+
+.house--live .house__step[data-state="current"]::before {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+/* Phones: one line, the step being built (or the card's first or last while it is not the one showing). */
+@media (max-width: 767px), (max-height: 520px) and (orientation: landscape) {
+  .house--live .house__step {
     display: none;
   }
 
-  .house--live .house__stage[data-active="true"] .house__text {
-    display: block;
-  }
-
-  .house--live .house__stage:not([data-active="true"]) .house__name {
-    color: var(--color-slate);
+  .house--live .house__step[data-state="current"],
+  .house--live .house__step[data-state="ahead"]:first-child,
+  .house--live .house__step[data-state="done"]:last-child {
+    display: flex;
   }
 }
 
-@media (min-width: 1024px) {
+/* ---------- Stack on a tablet: room for a larger title and cards that change sides ---------- */
+
+@media (min-width: 768px) {
   .house--live .house__inner {
-    grid-template-columns: minmax(0, 1fr);
+    padding-top: calc(var(--nav-top) + var(--nav-height) + 28px);
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
   }
 
-  .house--live .house__title,
-  .house--live .house__stages {
+  .house--live .house__head {
+    gap: 14px;
+  }
+
+  .house--live .house__title {
+    font-size: clamp(2.5rem, 1.6rem + 3.7vw, 4rem);
+  }
+
+  .house--live .house__stage {
+    width: min(100%, 440px);
+    padding: 20px 22px 20px 20px;
+  }
+
+  .house--live .house__stage:nth-child(even) {
+    justify-self: end;
+  }
+}
+
+/* ---------- Wide: the model in the middle, cards on alternating sides ---------- */
+
+@media (min-width: 1100px) and (min-aspect-ratio: 5/4) and (min-height: 521px) {
+  .house--live .house__shade {
+    background:
+      linear-gradient(90deg, rgba(5, 11, 14, 0.7) 0%, rgba(5, 11, 14, 0.34) 34%, rgba(5, 11, 14, 0.3) 66%, rgba(5, 11, 14, 0.62) 100%),
+      linear-gradient(180deg, rgba(5, 11, 14, 0.38) 0%, rgba(5, 11, 14, 0.14) 40%, rgba(5, 11, 14, 0.4) 100%);
+  }
+
+  .house--live .house__inner {
+    display: block;
+    padding-top: calc(var(--nav-top) + var(--nav-height) + 40px);
+    padding-bottom: 0;
+  }
+
+  /* The title keeps to the left quarter: mid-build the model's nearest corner comes close. */
+  .house--live .house__head {
+    gap: 20px;
+    width: 27%;
+  }
+
+  .house--live .house__title {
+    max-width: none;
+    font-size: clamp(2.5rem, 3.4vw, 4.25rem);
+  }
+
+  .house--live .house__rail {
+    width: min(100%, 340px);
+  }
+
+  .house--live .house__scene {
+    position: absolute;
+    top: calc(var(--nav-top) + var(--nav-height) + 12px);
+    right: 7%;
+    bottom: 16px;
+    left: 25%;
+    margin: 0;
+  }
+
+  /* The stage names keep clear of the title's column. */
+  .house__word[data-side="start"] {
+    left: 30%;
+  }
+
+  .house--live .house__dock {
+    position: absolute;
+    inset: 0;
+  }
+
+  .house--live .house__deck {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  .house--live .house__stage {
+    position: absolute;
+    width: clamp(296px, 23vw, 372px);
+  }
+
+  .house--live .house__stage:nth-child(1) {
+    top: 53%;
+    left: 0;
+  }
+
+  .house--live .house__stage:nth-child(2) {
+    top: 15%;
+    right: 0;
+  }
+
+  .house--live .house__stage:nth-child(3) {
+    top: 50%;
+    left: 0;
+  }
+
+  .house--live .house__stage:nth-child(4) {
+    right: 0;
+    bottom: 7%;
+  }
+}
+
+/* ---------- Low: a phone on its side ---------- */
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .house--live .house__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 16px;
+    padding-top: calc(var(--nav-top) + var(--nav-height) + 6px);
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .house--live .house__head {
     grid-column: 1;
-    grid-row: auto;
+    grid-row: 1;
+    gap: 2px;
+  }
+
+  .house--live .house__title {
+    max-width: none;
+    font-size: 1.5rem;
+  }
+
+  .house--live .house__dock {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: end;
+  }
+
+  .house--live .house__scene {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0 calc(var(--gutter) * -1) 0 0;
+  }
+
+  .house--live .house__stage,
+  .house--live .house__stage:nth-child(even) {
+    width: auto;
+    padding: 12px 14px 12px 12px;
+    justify-self: stretch;
+  }
+
+  .house--live .house__name {
+    font-size: 1.125rem;
+  }
+
+  .house--live .house__text {
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .house--live .house__steps {
+    margin-top: 6px;
+    padding-top: 6px;
+  }
+}
+
+/* ---------- A tablet on its side: the words on the left, the model beside them ---------- */
+
+@media (min-width: 768px) and (max-width: 1099px) and (min-aspect-ratio: 5/4) and (min-height: 521px) {
+  .house--live .house__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 20px;
+  }
+
+  .house--live .house__head {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .house--live .house__title {
+    font-size: clamp(2rem, 1rem + 2.4vw, 2.75rem);
+  }
+
+  .house--live .house__dock {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: end;
+  }
+
+  .house--live .house__scene {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0 calc(var(--gutter) * -1) 0 0;
+  }
+
+  .house--live .house__stage,
+  .house--live .house__stage:nth-child(even) {
+    width: auto;
+    justify-self: stretch;
   }
 }

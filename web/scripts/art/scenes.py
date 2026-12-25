@@ -271,18 +271,7 @@ def living():
     S.box(2.6, 0.42, -2.85, 3.3, 0.6, -2.7)
     return S
 
-# ---------------------------------------------------------------- stat-card details (ivory)
-def canopy(variant):
-    S = Scene(cam=(-4.0, 1.4, 6.5), target=(0.6, 1.2, 0))
-    S.line((-1.2, 0, 1.6), (3.4, 0, 1.6), "t", "pre")
-    S.box(-0.4, 2.2, -0.8, 3.0, 2.32, 1.3, fills={"top": "top"})
-    S.box(-0.2, 0.0, -0.8, 2.6, 2.2, 0.7, fill="solid", details={"front": [("t", [(x, 0.0, 0.701), (x, 2.2, 0.701)]) for x in [0.2 + i * 0.16 for i in range(15)]]})
-    if variant == 2:
-        for i, (z0, h) in enumerate([(0.7, 0.18), (1.0, 0.09)]):
-            S.box(0.2, 0, z0, 2.2, h, z0 + 0.3, edge="t")
-    S.tree((2.9, 0, 1.2), 0.9, 60 + variant, "post", 0.7)
-    return S
-
+# ---------------------------------------------------------------- office-card contours
 def contours(path, W=640, H=360, seed=4, color="#e39f71"):
     rnd = random.Random(seed)
     out = []
@@ -298,8 +287,6 @@ def contours(path, W=640, H=360, seed=4, color="#e39f71"):
             mx = (a[0] + b[0]) / 2
             d += f" C{mx:.0f} {a[1]:.0f} {mx:.0f} {b[1]:.0f} {b[0]:.0f} {b[1]:.0f}"
         out.append(f'<path d="{d}" stroke="{color}" stroke-width="0.8" opacity="{rnd.uniform(0.18, 0.32):.2f}"/>')
-        for k in (2, 5):
-            out.append(f'<circle cx="{pts[k][0]:.0f}" cy="{pts[k][1]:.0f}" r="2.6" fill="{color}" opacity="0.5"/>')
     open(path, "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" fill="none" preserveAspectRatio="xMidYMid slice">' + "".join(out) + "</svg>")
 
 if __name__ == "__main__":
@@ -310,7 +297,5 @@ if __name__ == "__main__":
     sizes["villa-ivory"] = villa((9.5, 2.2, 16), (0.3, 3.4, 0)).render(f"{out}/villa-ivory.svg", 1100, IVORY)
     sizes["structure"] = structure().render(f"{out}/structure.svg", 1100, dark("#080d10", "#0f1519", "#060a0c", halo=("50%", "55%", "50%", 0.14)))
     sizes["living"] = living().render(f"{out}/living.svg", 1300, dark("#0e1529", "#141d36", "#0b1122", halo=("78%", "70%", "40%", 0.26)))
-    sizes["canopy-1"] = canopy(1).render(f"{out}/canopy-1.svg", 320, IVORY)
-    sizes["canopy-2"] = canopy(2).render(f"{out}/canopy-2.svg", 320, IVORY)
     contours(f"{out}/contours.svg")
     print(sizes)

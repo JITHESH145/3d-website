@@ -170,9 +170,10 @@
 /* ---------- The live layout ---------- */
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* As tall as the screen ever gets: a pinned screen sized to the shorter one leaves a
+     strip of the page showing under it once a phone's address bar has slid away. */
   .hero {
-    height: 100vh;
-    height: 100svh;
+    height: var(--screen-h);
     overflow: clip;
   }
 
@@ -180,6 +181,11 @@
     position: absolute;
     inset: 0;
     height: auto;
+  }
+
+  /* Kept above whatever the address bar is covering. */
+  .hero__foot {
+    bottom: calc(24px + env(safe-area-inset-bottom) + var(--foot));
   }
 
   /*
@@ -190,7 +196,7 @@
   .hero__content {
     position: absolute;
     inset: 0;
-    padding-block: calc(var(--nav-top) + var(--nav-height) + 32px) calc(24px + env(safe-area-inset-bottom));
+    padding-block: calc(var(--nav-top) + var(--nav-height) + 32px) calc(24px + env(safe-area-inset-bottom) + var(--foot));
     opacity: 0;
     /* Nothing here takes a click until it can be seen. */
     pointer-events: none;
@@ -214,7 +220,7 @@
 
   @media (min-width: 768px) {
     .hero__content {
-      padding-block: calc(var(--nav-top) + var(--nav-height) + 48px) 48px;
+      padding-block: calc(var(--nav-top) + var(--nav-height) + 48px) calc(48px + var(--foot));
     }
   }
 }

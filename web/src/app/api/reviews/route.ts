@@ -1,8 +1,10 @@
 import { connection } from "next/server";
 import { cleanText } from "@/lib/clean-text";
+import { reason } from "@/lib/d1";
 import { publicName, verifyCredential } from "@/lib/reviews/auth";
 import { reviewsConfig } from "@/lib/reviews/config";
-import { listReviews, reviewSummary, storeMode, upsertReview } from "@/lib/reviews/db";
+import { EDIT_COOLDOWN_SECONDS, publicReviews, storeMode, upsertReview } from "@/lib/reviews/db";
+import { crossSite, edgeLimited, MINUTE, readJson, reply, tooMany, visitorCode } from "@/lib/reviews/guard";
 
 /**
  * Public reviews.
@@ -12,6 +14,8 @@ import { listReviews, reviewSummary, storeMode, upsertReview } from "@/lib/revie
 
 const BODY_MIN = 20;
 const BODY_MAX = 1200;
+/** Room for the longest review in any script, plus Google's token. */
+const REQUEST_MAX_BYTES = 12_000;
 
 function signInMode() {
   const config = reviewsConfig();
@@ -24,15 +28,17 @@ export async function GET() {
   await connection();
   const mode = signInMode();
   if (storeMode() === "none") {
-    return Response.json({ open: false, signIn: null, reviews: [], summary: { count: 0, average: null } });
+    return reply({ open: false, signIn: null, clientId: null, reviews: [], summary: { count: 0, average: null } });
   }
   try {
-    const [rows, summary] = await Promise.all([listReviews("approved"), reviewSummary()]);
+    const { reviews, summary } = await publicReviews();
     return Response.json(
       {
         open: mode !== null,
         signIn: mode,
-        reviews: rows.map((row) => ({
+        // Public by nature; sent from here so the browser does not depend on how the site was built.
+        clientId: mode === "google" ? reviewsConfig().googleClientId : null,
+        reviews: reviews.map((row) => ({
           id: row.id,
           name: publicName(row.name),
           rating: row.rating,
@@ -42,53 +48,59 @@ export async function GET() {
         })),
         summary,
       },
-      { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } },
+      // Browsers always ask again (no "stale-while-revalidate": Chrome honours it and showed a
+      // list up to five minutes old, without a review that had just been approved). A shared
+      // cache put in front of the site later may keep the list for half a minute.
+      { headers: { "Cache-Control": "public, max-age=0, s-maxage=30" } },
     );
   } catch (error) {
-    console.error("[reviews] list failed", error);
-    return Response.json({ error: "Reviews are unavailable right now." }, { status: 503 });
+    console.error("[reviews] list failed:", reason(error));
+    return reply({ error: "Reviews are unavailable right now." }, 503);
   }
 }
 
 export async function POST(request: Request) {
-  if (signInMode() === null) {
-    return Response.json({ error: "Reviews are not open yet." }, { status: 503 });
+  if (signInMode() === null) return reply({ error: "Reviews are not open yet." }, 503);
+  if (crossSite(request)) return reply({ error: "Send your review from our website." }, 403);
+  const visitor = visitorCode(request);
+  if (tooMany("review", visitor, 20, 10 * MINUTE) || (await edgeLimited("review", visitor))) {
+    return reply({ error: "Too many attempts. Please try again in a few minutes." }, 429);
   }
-  if (!request.headers.get("content-type")?.includes("application/json")) {
-    return Response.json({ error: "Send JSON." }, { status: 415 });
-  }
-  const raw = await request.text();
-  if (raw.length > 8000) return Response.json({ error: "That is too long." }, { status: 413 });
 
-  let input: { credential?: unknown; rating?: unknown; body?: unknown };
-  try {
-    input = JSON.parse(raw);
-  } catch {
-    return Response.json({ error: "Send JSON." }, { status: 400 });
-  }
+  const { input, refused } = await readJson(request, REQUEST_MAX_BYTES);
+  if (refused) return refused;
 
   const reviewer = await verifyCredential(input.credential);
-  if (!reviewer) {
-    return Response.json({ error: "Please sign in with Google again." }, { status: 401 });
-  }
+  if (!reviewer) return reply({ error: "Please sign in with Google again." }, 401);
 
-  const rating = Number(input.rating);
-  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-    return Response.json({ error: "Choose a rating from one to five stars.", field: "rating" }, { status: 400 });
+  const rating = input.rating;
+  if (typeof rating !== "number" || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return reply({ error: "Choose a rating from one to five stars.", field: "rating" }, 400);
   }
   const body = cleanText(input.body);
   if (body.length < BODY_MIN) {
-    return Response.json({ error: `Write at least ${BODY_MIN} characters.`, field: "body" }, { status: 400 });
+    return reply({ error: `Write at least ${BODY_MIN} characters.`, field: "body" }, 400);
   }
   if (body.length > BODY_MAX) {
-    return Response.json({ error: `Keep it under ${BODY_MAX} characters.`, field: "body" }, { status: 400 });
+    return reply({ error: `Keep it under ${BODY_MAX} characters.`, field: "body" }, 400);
+  }
+  if (/(https?:\/\/|www\.)\S/i.test(body)) {
+    return reply({ error: "Please leave out web links.", field: "body" }, 400);
   }
 
   try {
-    await upsertReview({ sub: reviewer.sub, name: reviewer.name, email: reviewer.email, rating, body });
-    return Response.json({ status: "pending" });
+    const outcome = await upsertReview({ sub: reviewer.sub, name: reviewer.name, email: reviewer.email, rating, body });
+    if (outcome === "too_soon") {
+      return reply(
+        { error: `We already have a review from you. You can change it in ${Math.ceil(EDIT_COOLDOWN_SECONDS / 60)} minutes.` },
+        429,
+        { "Retry-After": String(EDIT_COOLDOWN_SECONDS) },
+      );
+    }
+    return reply({ status: "pending", replaced: outcome === "replaced" });
   } catch (error) {
-    console.error("[reviews] save failed", error);
-    return Response.json({ error: "Your review could not be saved. Please try again." }, { status: 503 });
+    // The reason only: never the reviewer's name, address or words.
+    console.error("[reviews] save failed:", reason(error));
+    return reply({ error: "Your review could not be saved. Please try again." }, 503);
   }
 }

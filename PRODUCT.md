@@ -9,9 +9,10 @@ web
 ## Stack
 
 Set by the developer, not delegated: Next.js (App Router) with TypeScript and Tailwind CSS
-in `web/`, deployed on Vercel with `web` as the project root. GSAP (`gsap`, `@gsap/react`)
-is the only animation library. `three`, `@react-three/fiber` and `@react-three/drei` for
-the real-time 3D. No database; project content lives in `web/src/content/projects.ts`.
+in `web/`, deployed on Cloudflare Workers through `@opennextjs/cloudflare` with `web` as
+the project root. GSAP (`gsap`, `@gsap/react`) is the only animation library. `three` alone
+draws the real-time 3D (the construction villa and the vines). Reviews and enquiries are
+kept in Cloudflare D1; project content lives in `web/src/content/projects.ts`.
 
 ## Users
 
@@ -96,30 +97,27 @@ to be confirmed by the owner):
 - Opening hours — TODO(client).
 - `future-nest.in` — printed on recent photos; treated as the canonical domain.
 
-**Open facts — `TODO(client)`**
+**Open facts — `TODO(client)`** (reviewed 2026-12-26; settled items removed)
 
-1. Confirm both phone numbers and which one takes WhatsApp.
-2. Confirm `future-nest.in` is owned and is the domain to launch on.
-3. Email address.
-4. Office address (street and locality) and opening hours.
-5. Year the firm started. The office opening was posted in September 2022; whether that
-   is the founding date is unknown.
-6. Numbers for the intro: homes handed over, years building, anything else the owner can
-   stand behind.
-7. Locality and scope for each featured project (see Evidence on Hand).
-8. Whether the medical centre and the salon may be named.
-9. The two original photographs behind the before/after corridor image.
-10. A clean exterior photograph of the finished residence (the only exterior on hand has
-    the logo and a tint burned in).
-11. Consent to show clients, ceremonies and site workers, if the owner wants them used.
-12. The firm's older material says "Builders & Developers"; confirm "Builders &
-    Interiors" is the only name to use.
-13. A vector (SVG) logo. Only a PNG on a navy ground is on hand.
-14. Where form enquiries should go. With no email address or inbox, the form opens
-    WhatsApp with the enquiry written out.
-15. Whether the stork model's credit line is acceptable. The model comes from the
-    three.js examples (credited there to mirada, from ro.me); it has no licence file of
-    its own. The three.js repository is MIT and the ro.me source says Apache 2.0.
+1. The domain. `future-nest.in` is printed on recent photos but is not registered to the
+   site. Until it is, the site's address is its `workers.dev` address
+   (`NEXT_PUBLIC_SITE_URL`, `web/src/content/site.ts`).
+2. Opening hours.
+3. The founder's message in his own words (the section shows a neutral line until then).
+4. Locality and scope for each featured project (see Evidence on Hand).
+5. Whether the medical centre and the salon may be named.
+6. The two original photographs behind the before/after corridor image.
+7. A clean exterior photograph of the finished residence (the only exterior on hand has
+   the logo and a tint burned in).
+8. A vector (SVG) logo. Only a PNG on a navy ground is on hand.
+9. Reviews and enquiries need the owner's accounts before they open: a Google sign-in
+   client, a D1 database and the settings in `web/docs/reviews-setup-guide.md`. Until then
+   the reviews section says none have been collected and the form opens WhatsApp.
+10. Who may moderate (`REVIEW_ADMIN_EMAILS`), how long enquiries are kept, and the wording
+    of `/privacy`.
+11. The licence terms of the vines (ThreeUI's Sylva) for a client's commercial site.
+12. Whether the background picture, which is not a Future Nest house, should be replaced
+    by a photograph of one when a good exterior exists (see 7).
 
 ## Brand Commitments
 
@@ -133,8 +131,8 @@ to be confirmed by the owner):
   finish. Deep navy-black backgrounds, the logo's copper as the accent, frosted-glass
   surfaces, large confident typography, real project photography, motion that feels
   engineered rather than decorative. Not a template.
-- A small stork in the background: the bird that builds a nest and brings something
-  home.
+- One still picture behind every page, with 3D moss and vines in front of it (the stork
+  and the zoom film were retired on 2026-12-25).
 - The older gold "FN" logo and the "Builders & Developers" name are retired and do not
   appear on the site.
 
@@ -212,7 +210,7 @@ procedurally), aligned before/after originals, a vector logo.
 4. **Nothing invented.** A gap is a marked `TODO(client)`, and a section ships without a
    fact rather than with a made-up one.
 5. **Spectacle serves trust.** A motion that does not help a homeowner believe the firm is
-   careful gets cut, and it is always the bird that gets simplified first.
+   careful gets cut, and it is always the decoration that gets simplified first.
 
 ## Accessibility & Inclusion
 
