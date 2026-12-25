@@ -1,0 +1,23 @@
+.privacy {
+  min-height: 100svh;
+  padding-block: calc(var(--nav-top) + var(--nav-height) + 48px) calc(var(--section-pad) + 72px);
+  background: rgba(6, 15, 19, 0.94);
+}
+
+.privacy h1 {
+  margin: 0 0 24px;
+}
+
+.privacy h2 {
+  margin: 40px 0 0;
+}
+
+.privacy p {
+  max-width: 38em;
+  margin: 10px 0 0;
+  color: var(--color-mist);
+}
+
+.privacy a {
+  color: var(--color-paper);
+}

@@ -95,7 +95,8 @@ export function ScrollStyle() {
           {
             clipPath: "inset(0% 0% 0% 0%)",
             ease: motion.ease.scrub,
-            scrollTrigger: { trigger: art, start: "top 92%", end: "top 38%", scrub },
+            // Clamped, so a drawing near the foot of the page still finishes.
+            scrollTrigger: { trigger: art, start: "top 92%", end: "clamp(top 38%)", scrub },
           },
         );
       });

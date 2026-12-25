@@ -1,12 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Art, Drafting } from "@/components/art";
 import { StarIcon } from "@/components/icons";
 import { nameFromCredential, renderGoogleButton, signOutOfGoogle } from "@/lib/reviews/google-client";
 import "./trust.css";
 
-type PublicReview = { id: number; name: string; rating: number; body: string; date: string };
+type PublicReview = { id: number; name: string; rating: number; body: string; reply: string | null; date: string };
 type ReviewData = {
   open: boolean;
   signIn: "google" | "dev" | null;
@@ -231,6 +232,9 @@ export function Reviews() {
                 <button className="btn btn--primary" type="submit" disabled={sending}>
                   {sending ? "Sending…" : "Submit review"}
                 </button>
+                <p className="reviews__muted">
+                  By sending it you agree to show your review here. <Link href="/privacy">What we keep</Link>
+                </p>
               </form>
             ) : (
               <p className="reviews__prompt" role="status">
@@ -252,6 +256,12 @@ export function Reviews() {
                   </div>
                   <p className="review__body">{review.body}</p>
                   <p className="review__name type-label">{review.name}</p>
+                  {review.reply ? (
+                    <div className="review__reply">
+                      <p className="type-label">Reply from Future Nest</p>
+                      <p>{review.reply}</p>
+                    </div>
+                  ) : null}
                 </li>
               ))}
             </ul>

@@ -9,9 +9,10 @@ import { gsap, motion, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import "./site-nav.css";
 
 const LINKS = [
+  { href: "/#founder", label: "About" },
   { href: "/#services", label: "Services" },
   { href: "/#projects", label: "Projects" },
-  { href: "/#process", label: "Process" },
+  { href: "/photos", label: "Photos" },
   { href: "/#contact", label: "Contact" },
 ];
 

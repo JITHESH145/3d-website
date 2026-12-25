@@ -296,6 +296,23 @@
   color: var(--color-copper-bright);
 }
 
+.review__reply {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(243, 239, 233, 0.12);
+  color: var(--color-mist);
+}
+
+.review__reply p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.review__reply .type-label {
+  margin-bottom: 4px;
+  color: var(--color-paper);
+}
+
 .reviews__empty {
   display: grid;
   gap: 10px;

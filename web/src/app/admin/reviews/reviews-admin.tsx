@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { nameFromCredential, renderGoogleButton } from "@/lib/reviews/google-client";
+import { EnquiriesAdmin } from "./enquiries-admin";
+import "@/components/sections/sections.css";
 import "./admin.css";
 
 type Status = "pending" | "approved" | "rejected";
@@ -13,23 +15,30 @@ type AdminReview = {
   rating: number;
   body: string;
   status: Status;
+  reply: string | null;
   created: string;
 };
 
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
-const TABS: (Status | "all")[] = ["pending", "approved", "rejected", "all"];
+const TABS: { value: Status; label: string }[] = [
+  { value: "pending", label: "Waiting" },
+  { value: "approved", label: "On the website" },
+  { value: "rejected", label: "Hidden" },
+];
 
 /**
- * Review moderation: sign in with a Google account listed in REVIEW_ADMIN_EMAILS,
- * then approve, reject or delete. Not linked from the site and not indexed.
+ * The owner's admin area: sign in with a Google account listed in REVIEW_ADMIN_EMAILS,
+ * then manage reviews and enquiries. Not linked from the site and not indexed.
  */
 export function ReviewsAdmin() {
   const [credential, setCredential] = useState("");
   const [signIn, setSignIn] = useState<"google" | "dev" | null | undefined>(undefined);
   const [devEmail, setDevEmail] = useState("");
-  const [tab, setTab] = useState<Status | "all">("pending");
+  const [tab, setTab] = useState<Status>("pending");
   const [reviews, setReviews] = useState<AdminReview[]>([]);
   const [message, setMessage] = useState("");
+  const [area, setArea] = useState<"reviews" | "enquiries">("reviews");
+  const [replying, setReplying] = useState<{ id: number; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const buttonRef = useRef<HTMLDivElement>(null);
 
@@ -104,19 +113,34 @@ export function ReviewsAdmin() {
     }
   };
 
+  const saveReply = async () => {
+    if (!replying) return;
+    setBusy(true);
+    try {
+      await call("PATCH", { id: replying.id, reply: replying.text });
+      setReplying(null);
+      await load();
+    } catch (error) {
+      // What was typed stays in the box.
+      fail(error as Error);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
-    <main className="admin wrap">
-      <h1 className="type-headline">Review moderation</h1>
+    <main className="admin wrap" id="content">
+      <h1 className="type-headline">Future Nest admin</h1>
 
       {!credential ? (
         <section className="admin__signin">
           {signIn === undefined ? (
             <p>Loading…</p>
           ) : signIn === null ? (
-            <p>Reviews are not configured yet: set the Google client ID and the Cloudflare D1 settings (see .env.example).</p>
+            <p>The admin area is not set up yet: set the Google client ID and the Cloudflare D1 settings (see .env.example).</p>
           ) : signIn === "google" ? (
             <>
-              <p>Sign in with a moderator&apos;s Google account.</p>
+              <p>Sign in with the owner&apos;s Google account.</p>
               <div ref={buttonRef} />
             </>
           ) : (
@@ -143,31 +167,69 @@ export function ReviewsAdmin() {
               Sign out
             </button>
           </p>
-          <div className="admin__tabs" role="tablist" aria-label="Review status">
-            {TABS.map((name) => (
+          <div className="admin__tabs" role="group" aria-label="What to manage">
+            {(["reviews", "enquiries"] as const).map((name) => (
               <button
                 key={name}
                 type="button"
-                role="tab"
-                aria-selected={tab === name}
-                className={tab === name ? "btn btn--primary btn--compact" : "btn btn--quiet btn--compact"}
-                onClick={() => setTab(name)}
+                aria-pressed={area === name}
+                className={area === name ? "btn btn--primary btn--compact" : "btn btn--quiet btn--compact"}
+                onClick={() => setArea(name)}
               >
-                {name[0].toUpperCase() + name.slice(1)}
+                {name === "reviews" ? "Reviews" : "Enquiries"}
+              </button>
+            ))}
+          </div>
+          {area === "enquiries" ? (
+            <EnquiriesAdmin credential={credential} onFail={fail} />
+          ) : (
+          <>
+          <div className="admin__tabs admin__tabs--sub" role="tablist" aria-label="Review status">
+            {TABS.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={tab === value}
+                className="admin__tab"
+                onClick={() => setTab(value)}
+              >
+                {label}
               </button>
             ))}
           </div>
           {message ? <p className="field__error">{message}</p> : null}
-          {!reviews.length ? <p>No {tab === "all" ? "" : tab} reviews.</p> : null}
+          {!reviews.length ? <p>Nothing here.</p> : null}
           <ul className="admin__list">
             {reviews.map((review) => (
               <li className="admin__item glass" key={review.id}>
                 <p className="admin__meta type-label">
                   {"★".repeat(review.rating)}
-                  {"☆".repeat(5 - review.rating)} · {review.name} ({review.email}) · shown as {review.shownAs} · {review.created} ·{" "}
-                  <strong>{review.status}</strong>
+                  {"☆".repeat(5 - review.rating)} · {review.name} ({review.email}) · shown as {review.shownAs} · {review.created}
                 </p>
                 <p className="admin__body">{review.body}</p>
+                {replying?.id === review.id ? (
+                  <div className="admin__reply">
+                    <textarea
+                      className="field__input field__input--area"
+                      rows={3}
+                      maxLength={800}
+                      value={replying.text}
+                      aria-label="Your reply"
+                      onChange={(event) => setReplying({ id: review.id, text: event.target.value })}
+                    />
+                    <div className="admin__actions">
+                      <button className="btn btn--primary btn--compact" type="button" disabled={busy} onClick={saveReply}>
+                        Save reply
+                      </button>
+                      <button className="btn btn--quiet btn--compact" type="button" onClick={() => setReplying(null)}>
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : review.reply ? (
+                  <p className="admin__answer">Your reply: {review.reply}</p>
+                ) : null}
                 <div className="admin__actions">
                   {review.status !== "approved" ? (
                     <button className="btn btn--primary btn--compact" type="button" disabled={busy} onClick={() => act(review.id, "approved")}>
@@ -176,9 +238,17 @@ export function ReviewsAdmin() {
                   ) : null}
                   {review.status !== "rejected" ? (
                     <button className="btn btn--quiet btn--compact" type="button" disabled={busy} onClick={() => act(review.id, "rejected")}>
-                      Reject
+                      Hide
                     </button>
                   ) : null}
+                  <button
+                    className="btn btn--quiet btn--compact"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setReplying({ id: review.id, text: review.reply ?? "" })}
+                  >
+                    {review.reply ? "Edit reply" : "Reply"}
+                  </button>
                   <button className="btn btn--quiet btn--compact" type="button" disabled={busy} onClick={() => act(review.id, "delete")}>
                     Delete
                   </button>
@@ -186,6 +256,8 @@ export function ReviewsAdmin() {
               </li>
             ))}
           </ul>
+          </>
+          )}
         </section>
       )}
     </main>

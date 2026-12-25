@@ -193,15 +193,3 @@
   height: 100%;
   object-fit: cover;
 }
-
-/* Directions wait for the real office address. */
-.btn--disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-@media (hover: hover) {
-  .btn--disabled:hover {
-    transform: none;
-  }
-}

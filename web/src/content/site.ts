@@ -22,20 +22,30 @@ export const site = {
   url: "https://future-nest.in",
   phones: [{ label: "+91 81292 88387", tel: "+918129288387", whatsapp: "918129288387" }] satisfies Phone[],
   email: "futurenest.in@gmail.com" as string | null,
-  // TODO(client): office address (street and locality) and opening hours.
-  address: null as string | null,
+  // TODO(client): opening hours.
+  hours: null as string | null,
   /** Figures the owner stands behind (2026-12-20). */
   stats: { years: "5+", projects: "70+" },
   /**
-   * The office on the map. PLACEHOLDER until the owner sends the real location: it
-   * points at Thrissur town, and the page labels it as approximate. Replace `label`,
-   * `query` (what Google Maps searches for, or "lat,lng") and set `placeholder: false`.
+   * The founder. The photo was chosen by the owner's side on 2026-12-25. The
+   * message stays null, and off the page, until it is supplied.
    */
-  // TODO(client): office location for the map card.
+  founder: {
+    name: "Aghil Babu" as string | null,
+    // TODO(client): two or three sentences in the founder's own words.
+    message: null as string | null,
+    photo: { src: "/founder/portrait.jpg", alt: "Aghil Babu, founder of Future Nest, seated at a table and looking down at a phone" },
+  },
+  /** The office (map link supplied 2026-12-25). The bakery is the landmark, not the office itself. */
   location: {
-    placeholder: true,
-    label: "Thrissur, Kerala",
-    query: "Thrissur, Kerala, India",
+    label: "Koratty, Thrissur",
+    landmark: "Near Navya Bakers",
+    road: "Kochi–Salem Highway",
+    postalCode: "680309",
+    /** The exact link the owner sent. */
+    mapsUrl: "https://maps.app.goo.gl/93HWEbA85zyMUt4LA",
+    /** What Google Maps routes to for directions. */
+    query: "Navya Bake Shop, Kochi - Salem Hwy, Koratty, Thrissur, Kerala 680309",
   },
   towns: ["Chalakudy", "Koratty", "Muringoor", "Kaipamangalam", "Thrissur"],
 } as const;
@@ -44,5 +54,8 @@ export const primaryPhone = site.phones[0];
 
 export const whatsappHref = `https://wa.me/${primaryPhone.whatsapp}`;
 
-export const mapsHref = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.location.query)}`;
+/** The office on one line: landmark first, since that is how people find it. */
+export const officeAddress = `${site.location.landmark}, ${site.location.road}, ${site.location.label} ${site.location.postalCode}`;
+
+export const mapsHref = site.location.mapsUrl;
 export const directionsHref = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(site.location.query)}`;

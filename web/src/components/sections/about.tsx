@@ -4,9 +4,8 @@ import { directionsHref, mapsHref, site } from "@/content/site";
 import "./trust.css";
 
 /**
- * The firm in two figures, and where to find it. The figures come from the owner
- * (content/site.ts). The office is a placeholder until the real location arrives,
- * and the card says so.
+ * The firm in two figures, and where to find it. The figures and the
+ * address come from content/site.ts.
  */
 export function About() {
   const { location, stats } = site;
@@ -55,22 +54,14 @@ export function About() {
           <div className="about__card">
             <p className="type-label about__card-label">Our office</p>
             <p className="about__card-place type-title">{location.label}</p>
-            {location.placeholder ? (
-              <p className="about__card-note">Approximate location. The exact office address will be added here soon.</p>
-            ) : null}
+            <p className="about__card-note">
+              {location.landmark}, {location.road}, {location.postalCode}
+            </p>
             <div className="about__card-actions">
-              {location.placeholder ? (
-                // No directions to a placeholder: they would send people to the wrong place.
-                <span className="btn btn--primary btn--disabled" aria-disabled="true" title="Directions open once the office address is added">
-                  <DirectionsIcon />
-                  Get directions
-                </span>
-              ) : (
-                <a className="btn btn--primary" href={directionsHref} target="_blank" rel="noopener noreferrer">
-                  <DirectionsIcon />
-                  Get directions
-                </a>
-              )}
+              <a className="btn btn--primary" href={directionsHref} target="_blank" rel="noopener noreferrer">
+                <DirectionsIcon />
+                Get directions
+              </a>
               <a className="btn btn--quiet" href={mapsHref} target="_blank" rel="noopener noreferrer">
                 <ExternalIcon />
                 Open in Google Maps

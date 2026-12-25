@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { cleanText } from "@/lib/clean-text";
 import { publicName, verifyCredential } from "@/lib/reviews/auth";
 import { reviewsConfig } from "@/lib/reviews/config";
 import { listReviews, reviewSummary, storeMode, upsertReview } from "@/lib/reviews/db";
@@ -36,6 +37,7 @@ export async function GET() {
           name: publicName(row.name),
           rating: row.rating,
           body: row.body,
+          reply: row.reply,
           date: row.created_at,
         })),
         summary,
@@ -46,16 +48,6 @@ export async function GET() {
     console.error("[reviews] list failed", error);
     return Response.json({ error: "Reviews are unavailable right now." }, { status: 503 });
   }
-}
-
-/** Plain text only: no control characters, runs of blank lines collapsed. */
-function cleanText(value: unknown) {
-  if (typeof value !== "string") return "";
-  return value
-    .replace(/\r\n?/g, "\n")
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
 }
 
 export async function POST(request: Request) {

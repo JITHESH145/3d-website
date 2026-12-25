@@ -59,7 +59,7 @@ directory is `web`.
 ## Stack
 
 - Next.js (App Router), TypeScript, Tailwind CSS, deployed on Vercel, scaffolded in `web/`.
-- No database. Project content lives in one typed file, `web/src/content/projects.ts`,
+- Reviews and enquiries live in Cloudflare D1. Project content lives in one typed file, `web/src/content/projects.ts`,
   so it can move to a CMS later without touching components.
 - Frames and chosen photos are copied into `web/public` with lowercase, no-space names.
   Photos are served through `next/image`.
@@ -165,8 +165,8 @@ Decisions the user made on 2026-11-11 (details in `PRODUCT.md`):
   Site workers at a distance or from behind are fine.
 - Contact details (updated by the owner on 2026-12-20): +91 81292 88387 for calls and
   WhatsApp, futurenest.in@gmail.com, 5+ years, 70+ projects. All of them live in
-  `web/src/content/site.ts`. The office location is a marked placeholder and the domain
-  `future-nest.in` still needs confirming.
+  `web/src/content/site.ts`. The office (2026-12-25) is in Koratty, near Navya Bakers, with
+  the owner's own Google Maps link. The domain `future-nest.in` still needs confirming.
 - The retired gold "FN" logo and the "Builders & Developers" name never appear.
 
 ## Non-negotiables
@@ -320,7 +320,19 @@ unfinished or unverified.
   `web/public/art/`, placed by `components/art.tsx` (`<Art>`, `<Drafting>`), styled in
   `components/art.css`. Decorative: empty alt, `aria-hidden`, no pointer events;
   `data-draw` reveals them with the scroll. Kitchen and structure are hidden on phones.
-  "Get directions" stays disabled while the office location is a placeholder.
+- Founder, photos, contact (2026-12-25, from "Admin and Reviews Plan" PDF, public parts only):
+  founder section after the intro (`sections/founder.tsx`; Aghil Babu; the message is `null` in
+  `site.ts` and stays hidden until supplied), `/photos` with room filters and a dialog
+  viewer (`content/photos.ts` maps each photo to a room), menu About, Services, Projects,
+  Photos, Contact. The user chose to keep
+  Google sign-in and D1 over the PDF's Supabase (2026-12-25), so do not add Supabase.
+- Admin and enquiries (2026-12-25): `/admin` (Google accounts in `REVIEW_ADMIN_EMAILS`)
+  manages reviews, replies and enquiries. The contact form saves to D1 (`lib/enquiries.ts`,
+  hidden trap field, five an hour per visitor) and falls back to WhatsApp while D1 is not
+  configured. Public pages live in `app/(site)/`, whose layout holds the 3D, nav and smooth
+  scroll; `/admin` sits outside it. After moving route folders, clear `.next` or the dev
+  server reloads in a loop. Not built: photo upload, editing projects, founder or contact
+  details in the admin, email alerts. `/privacy` wording needs the owner's check.
 - Status: all five phases are done. Open items are listed in `PRODUCT.md` ("Open
   facts") and at the end of `DESIGN.md` ("Known gaps").
 

@@ -91,7 +91,9 @@ to be confirmed by the owner):
   it replaced 91886 35580 and 99466 39475.
 - futurenest.in@gmail.com — email, given by the owner on 2026-12-20.
 - 5+ years and 70+ completed projects — figures given by the owner on 2026-12-20.
-- Office location — TODO(client): a marked placeholder (Thrissur) until the owner sends it.
+- Office — Koratty, near Navya Bakers, Kochi–Salem Highway, 680309 (map link sent 2026-12-25).
+- Founder — Aghil Babu; photo supplied 2026-12-25. TODO(client): message in their own words.
+- Opening hours — TODO(client).
 - `future-nest.in` — printed on recent photos; treated as the canonical domain.
 
 **Open facts — `TODO(client)`**

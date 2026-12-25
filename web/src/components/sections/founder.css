@@ -1,0 +1,95 @@
+.founder__layout {
+  display: grid;
+  gap: 40px;
+  align-items: center;
+}
+
+.founder__photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: clip;
+  border-radius: var(--radius-lg);
+  background: var(--color-ink-raised);
+}
+
+.founder__photo img {
+  object-fit: cover;
+}
+
+.founder__message {
+  max-width: 34em;
+  margin: 20px 0 0;
+  color: var(--color-mist);
+  white-space: pre-line;
+}
+
+.founder__who {
+  display: grid;
+  gap: 4px;
+  margin: 28px 0 0;
+}
+
+.founder__name {
+  color: var(--color-copper-bright);
+}
+
+.founder__role {
+  color: var(--color-paper);
+}
+
+.founder__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.founder__stats {
+  display: flex;
+  gap: 48px;
+  margin: 36px 0 0;
+  padding-top: 24px;
+  border-top: 1px solid rgba(243, 239, 233, 0.12);
+}
+
+/* The figure reads first; the label stays first in the markup for screen readers. */
+.founder__stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+}
+
+.founder__stats dt {
+  color: var(--color-mist);
+}
+
+.founder__stats dd {
+  margin: 0;
+  font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 479px) {
+  .founder__actions .btn {
+    width: 100%;
+  }
+}
+
+@media (min-width: 768px) {
+  .founder__layout {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .founder__layout {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: 72px;
+  }
+
+  .founder__photo {
+    max-height: 74svh;
+    width: 100%;
+  }
+}

@@ -1,11 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
-import { PhoneBar } from "@/components/phone-bar";
-import { Preloader } from "@/components/preloader";
-import { SceneRoot } from "@/components/scene/scene-root";
-import { SylvaBackground } from "@/components/scene/sylva-background";
-import { SiteNav } from "@/components/site-nav";
-import { SmoothScroll } from "@/components/smooth-scroll";
 import { site } from "@/content/site";
 import "./globals.css";
 
@@ -37,8 +31,8 @@ export const metadata: Metadata = {
   },
 };
 
-// LocalBusiness data for search engines. Only confirmed facts go in: there is no
-// street address or opening hours yet (TODO(client)), so those fields are absent.
+// LocalBusiness data for search engines. Only confirmed facts go in: there are
+// no opening hours yet (TODO(client)), so that field is absent.
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "GeneralContractor",
@@ -49,7 +43,16 @@ const structuredData = {
   telephone: site.phones.map((phone) => phone.tel),
   email: site.email ?? undefined,
   areaServed: site.towns.map((town) => ({ "@type": "City", name: town })),
-  address: { "@type": "PostalAddress", addressRegion: "Kerala", addressCountry: "IN" },
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: `${site.location.landmark}, ${site.location.road}`,
+    addressLocality: "Koratty",
+    addressRegion: "Kerala",
+    postalCode: site.location.postalCode,
+    addressCountry: "IN",
+  },
+  founder: site.founder.name ? { "@type": "Person", name: site.founder.name } : undefined,
+  hasMap: site.location.mapsUrl,
   knowsAbout: [
     "House construction",
     "Interior design",
@@ -66,23 +69,14 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={archivo.variable}>
       <body>
         <a className="skip-link" href="#content">
           Skip to content
         </a>
-        <SmoothScroll />
-        <Preloader />
-        <SylvaBackground />
-        <SceneRoot />
-        <SiteNav />
-        {/* Everything that scrolls. Fixed things (canvas, nav, phone bar) stay outside it. */}
-        <div id="smooth-wrapper">
-          <div id="smooth-content">{children}</div>
-        </div>
-        <PhoneBar />
+        {children}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       </body>
     </html>

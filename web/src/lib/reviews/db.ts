@@ -1,3 +1,4 @@
+import { d1, sqlNow as now } from "@/lib/d1";
 import { d1Configured, reviewsConfig } from "./config";
 
 /**
@@ -16,6 +17,8 @@ export type ReviewRow = {
   rating: number;
   body: string;
   status: ReviewStatus;
+  /** The firm's public answer, if any. */
+  reply: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -28,33 +31,10 @@ export function storeMode(): "d1" | "memory" | "none" {
   return "none";
 }
 
-/* ---------- D1 over HTTP ---------- */
-
-async function d1<T>(sql: string, params: unknown[] = []): Promise<T[]> {
-  const { accountId, databaseId, token } = reviewsConfig().d1;
-  const response = await fetch(
-    `https://api.cloudflare.com/client/v4/accounts/${accountId}/d1/database/${databaseId}/query`,
-    {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ sql, params }),
-      cache: "no-store",
-    },
-  );
-  const json = (await response.json().catch(() => null)) as
-    | { success?: boolean; errors?: unknown; result?: { results?: T[] }[] }
-    | null;
-  if (!response.ok || !json?.success) {
-    throw new Error(`D1 query failed (${response.status}): ${JSON.stringify(json?.errors ?? null)}`);
-  }
-  return json.result?.[0]?.results ?? [];
-}
-
 /* ---------- Development store ---------- */
 
 const memory = globalThis as typeof globalThis & { __reviews?: { rows: ReviewRow[]; next: number } };
 const mem = () => (memory.__reviews ??= { rows: [], next: 1 });
-const now = () => new Date().toISOString().replace("T", " ").slice(0, 19);
 
 /* ---------- Queries ---------- */
 
@@ -83,13 +63,13 @@ export async function reviewSummary(): Promise<{ count: number; average: number 
   return { count: Number(row?.count ?? 0), average: row?.average == null ? null : Number(row.average) };
 }
 
-/** One review per Google account: a second submission replaces the first and goes back for moderation. */
+/** One review per Google account: a second submission replaces the first, drops any reply to the old words, and goes back for moderation. */
 export async function upsertReview(review: NewReview): Promise<ReviewRow> {
   if (storeMode() === "memory") {
     const store = mem();
     const existing = store.rows.find((row) => row.google_sub === review.sub);
     if (existing) {
-      Object.assign(existing, { name: review.name, email: review.email, rating: review.rating, body: review.body, status: "pending", updated_at: now() });
+      Object.assign(existing, { name: review.name, email: review.email, rating: review.rating, body: review.body, status: "pending", reply: null, updated_at: now() });
       return existing;
     }
     const row: ReviewRow = {
@@ -100,6 +80,7 @@ export async function upsertReview(review: NewReview): Promise<ReviewRow> {
       rating: review.rating,
       body: review.body,
       status: "pending",
+      reply: null,
       created_at: now(),
       updated_at: now(),
     };
@@ -111,7 +92,7 @@ export async function upsertReview(review: NewReview): Promise<ReviewRow> {
      VALUES (?, ?, ?, ?, ?, 'pending')
      ON CONFLICT(google_sub) DO UPDATE SET
        name = excluded.name, email = excluded.email, rating = excluded.rating,
-       body = excluded.body, status = 'pending', updated_at = datetime('now')
+       body = excluded.body, status = 'pending', reply = NULL, updated_at = datetime('now')
      RETURNING *`,
     [review.sub, review.name, review.email, review.rating, review.body],
   );
@@ -131,6 +112,16 @@ export async function setReviewStatus(id: number, status: ReviewStatus): Promise
     [status, id],
   );
   return rows.length > 0;
+}
+
+/** Sets the firm's reply, or removes it when `reply` is empty. The customer's own words cannot be changed. */
+export async function setReviewReply(id: number, reply: string): Promise<boolean> {
+  if (storeMode() === "memory") {
+    const row = mem().rows.find((item) => item.id === id);
+    if (row) row.reply = reply || null;
+    return Boolean(row);
+  }
+  return (await d1("UPDATE reviews SET reply = ? WHERE id = ? RETURNING id", [reply || null, id])).length > 0;
 }
 
 export async function deleteReview(id: number): Promise<boolean> {

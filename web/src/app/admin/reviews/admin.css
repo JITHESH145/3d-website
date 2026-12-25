@@ -2,7 +2,7 @@
   position: relative;
   z-index: 1;
   min-height: 100svh;
-  padding-block: calc(var(--nav-top) + var(--nav-height) + 48px) 64px;
+  padding-block: 40px 64px;
 }
 
 .admin__signin form {
@@ -58,4 +58,36 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.admin__tabs--sub {
+  gap: 20px;
+}
+
+.admin__tab {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-mist);
+  font: inherit;
+  cursor: pointer;
+}
+
+.admin__tab[aria-selected="true"] {
+  border-color: var(--color-copper);
+  color: var(--color-paper);
+}
+
+.admin__reply {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.admin__answer {
+  margin: 0 0 16px;
+  color: var(--color-copper-bright);
+  white-space: pre-line;
 }
