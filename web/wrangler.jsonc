@@ -10,11 +10,10 @@
   "images": { "binding": "IMAGES" },
   // Variables set in the dashboard stay there when a new version is deployed.
   "keep_vars": true,
-  "observability": { "enabled": true }
-  // Cloudflare's own counter for the write routes (lib/reviews/guard.ts "edgeLimited"), 30
-  // requests a minute per visitor, counted across every running copy of the site. Left out
-  // while the cause of a failed Workers build is being found; the code runs without it:
-  // "ratelimits": [{ "name": "API_LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }]
+  "observability": { "enabled": true },
+  // Cloudflare's own counter for the write routes (lib/reviews/guard.ts "edgeLimited"):
+  // 30 requests a minute per visitor, counted across every running copy of the site.
+  "ratelimits": [{ "name": "API_LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }]
   // The reviews and enquiries database. Add once the D1 database exists (docs/reviews-setup-guide.md):
   // "d1_databases": [{ "binding": "DB", "database_name": "<name>", "database_id": "<id>" }]
 }
