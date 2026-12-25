@@ -156,7 +156,7 @@ What keeps it from reading as the stock dark landing page:
 - **The page is ordered like a build.** Plan, structure, interiors, handover: the same
   four stages name the 3D scene, the process strip and the copy.
 - **One light.** Copper appears where a hand should go or where the build is "live"
-  (blueprint lines, the bird, a focused field). It is never decoration.
+  (blueprint lines, a focused field). It is never decoration.
 - **Portrait pictures, honestly.** Every photograph on hand is 4:5 portrait or square.
   Layouts are built from tall frames and columns; nothing is stretched into a landscape
   banner.
@@ -175,7 +175,7 @@ hue the interface adds; the photographs supply every other colour.
 | `ink-raised` | `#0c1620` | Solid raised surface and the glass fallback base. |
 | `navy` | `#0e1329` | The logo's navy. The tint inside glass. |
 | `navy-lit` | `#182432` | The lit centre of the logo frames. Top-of-section glow only. |
-| `copper` | `#e39f71` | The logo's copper. Primary action, blueprint lines, the bird, focus. 8.7:1 on `ink`. |
+| `copper` | `#e39f71` | The logo's copper. Primary action, blueprint lines, focus. 8.7:1 on `ink`. |
 | `copper-bright` | `#f2bd96` | Hover, specular edge, sparks. |
 | `copper-deep` | `#b87549` | Pressed state, copper hairlines on glass. |
 | `paper` | `#f3efe9` | Primary text. A white warmed toward the copper. 16.8:1 on `ink`. |
@@ -235,9 +235,9 @@ rejected at approval.
 - **Phones:** one column; buttons full width; no fixed contact bar (removed at the
   user's request on 2026-12-25; do not bring it back); the nav collapses to the logo, a Call button and a
   full-screen menu.
-- **Stacking order, back to front:** `ink` ground → the single WebGL canvas (bird, and the
-  house through a `View`) → section content → the hero's 2D canvas (inside its own
-  section) → glass nav.
+- **Stacking order, back to front:** the background picture → the vines' canvas → section
+  content (each section's cursor-reveal canvas sits under its own content; the villa's
+  canvas and the hero's 2D canvas sit inside their sections) → glass nav.
 
 ## Elevation & Depth
 
@@ -248,7 +248,7 @@ exactly two levels: the ground, and one sheet of glass above it.
 
 | Token | Value |
 | --- | --- |
-| `--glass-fill` | `rgba(14, 19, 41, 0.58)`: over the page ground and the bird |
+| `--glass-fill` | `rgba(14, 19, 41, 0.58)`: over the page ground |
 | `--glass-fill-strong` | `rgba(9, 14, 26, 0.78)`: over photographs and video |
 | `--glass-fill-solid` | `rgba(12, 22, 32, 0.94)`: fallback where `backdrop-filter` is unsupported |
 | `--glass-blur` | `blur(14px) saturate(1.2)` desktop · `blur(10px) saturate(1.15)` at 768px and below |
@@ -360,62 +360,42 @@ Scroll lengths: hero pin 260vh desktop and 180vh on phones; house pin 360vh desk
 
 | Principle | Key motion that uses it |
 | --- | --- |
-| 1. Squash and stretch | Button press (0.97 with a 2% stretch). The stork's body lengthens 4% on a hard downstroke. |
-| 2. Anticipation | The bird dips a few pixels and tucks before it darts. The call button and cards shift 2px against the pointer before they lift. On load the sparks gather before the reveal can be scrubbed. |
-| 3. Staging | One focal motion per screen. While the hero scrubs, the house assembles or the gallery pans, the bird drops to a quiet mode: half opacity, slow, parked in the margin. |
-| 4. Straight ahead and pose to pose | Pose to pose: the hero settle, the house's four stages and the gallery are keyframed timelines. Straight ahead: the bird is steered frame by frame, never keyframed. |
-| 5. Follow-through and overlapping action | The stork's neck and legs lag its body. Headline lines stagger. A card's contents settle 60ms after the card. Hovers overshoot and rest (`--ease-settle`). |
+| 1. Squash and stretch | Button press (0.97 with a 2% stretch). |
+| 2. Anticipation | The call button and cards shift 2px against the pointer before they lift. On load the sparks gather before the reveal can be scrubbed. |
+| 3. Staging | One focal motion per screen. While the hero scrubs, the house assembles or the gallery pans, nothing else moves; the vines have faded before the villa draws. |
+| 4. Straight ahead and pose to pose | Pose to pose: the hero settle, the house's four stages and the gallery are keyframed timelines. Straight ahead: the cursor reveal's liquid is simulated frame by frame, never keyframed. |
+| 5. Follow-through and overlapping action | Headline lines stagger. The cursor reveal's film closes behind the pointer. A card's contents settle 60ms after the card. Hovers overshoot and rest (`--ease-settle`). |
 | 6. Slow in and slow out | Every tween eases. `none` is reserved for scrubs. |
-| 7. Arcs | The lockup docks into the nav along a curve (a quadratic arc computed per frame, so it survives resizing), not a straight line. The bird flies in curves and banks into them. The house camera orbits on an arc. |
-| 8. Secondary action | The bird's head turns to the cursor while its wings keep their own rhythm. The sheen crosses a glass panel after it lands. |
+| 7. Arcs | The lockup docks into the nav along a curve (a quadratic arc computed per frame, so it survives resizing), not a straight line. The villa's camera orbits on an arc. |
+| 8. Secondary action | The sheen crosses a glass panel after it lands. Drafting lines behind the villa change with its stage. |
 | 9. Timing | The tokens above: 90–280ms for feedback, 600ms for reveals, 1.2s and longer for scenery. |
-| 10. Exaggeration | Two places only: the hero reveal (the film supplies it) and the house's last beat, where the roof lands 6% past its seat and settles as the windows come on. |
-| 11. Solid drawing | One light rig for bird and house: a warm key from the upper left, a cool rim from behind right, a low navy ambient. One perspective camera family. The bird's size holds across sections. |
+| 10. Exaggeration | Two places only: the hero reveal (the film supplies it) and the house's last beat, the finished villa taking the light. |
+| 11. Solid drawing | One light for the villa and the glass: a warm key from the upper left. One perspective camera family; the villa is always seen from the same three-quarter view. |
 | 12. Appeal | Calm and unhurried. Nothing loops for attention, nothing bounces, nothing moves because it can. |
 
-### The background bird
+### The background
 
-Built in phase 3 (`web/src/components/scene/`). What follows describes the code.
+The bird that this section used to describe was removed on 2026-12-25, with React Three
+Fiber and drei; it is in Git before that date. What is there now:
 
-- **One canvas.** `scene-root.tsx` mounts a single fixed, full-viewport WebGL canvas
-  behind `main`, `pointer-events: none`, `aria-hidden`. It is loaded after the page's
-  `load` event and an idle callback, as its own 958KB chunk (three.js is not in the
-  234KB of initial script). `scene-canvas.tsx` draws two scenes into it each frame:
-  the bird over the whole viewport, then the house into its section's box with a
-  scissor. drei's `View` was tried and dropped: it never clears a transparent canvas,
-  which leaves trails. drei is used only for `useGLTF`.
-- **Model.** `public/models/stork.glb` (77KB, 358 vertices, a 1.3s wing-beat morph, no
-  skeleton). 60 to 90px across on desktop, 48px on phones.
-- **Material.** Copper `MeshPhysicalMaterial`: metalness 0.4, roughness 0.25, clearcoat 1,
-  flat shaded, opacity 0.86. No `transmission`. A small procedural room is the
-  reflection, so the clearcoat has something to catch.
-- **Steering** (straight ahead, per frame, in viewport pixels): it seeks a goal with a
-  speed ceiling (560px/s, 380 on phones) and a turning-force ceiling, so it always curves.
-  The goal eases after the pointer; when the pointer rests for 0.9s the goal circles it.
-- **Attitude.** It faces its velocity, seen slightly from above. Roll follows turn rate,
-  pitch follows climb. Wing beat runs from 0.28x in a glide to 2x at full speed.
-- **Follow-through** is done in the vertex shader, because the model has no bones: the
-  body bows along its length with turn rate (lagged), so neck and legs trail, and the
-  front third leans toward the pointer while the wings keep their own rhythm.
-- **Anticipation.** It drops out of the mark before climbing away, and dips for 0.16s
-  before darting at a goal more than 260px off.
-- **Manners.** It keeps station up and to one side of the pointer, never on it. When
-  the pointer rests on text, a photograph, a video, a form or a control it goes quiet,
-  and when nobody is steering it, it wanders at 0.6 opacity.
-- **States.** Follow · circle · wander (pointer gone, or four seconds after the last
-  touch) · quiet (another section's main animation is playing: it holds a small circle
-  in the right margin at 0.42 opacity) · absent (reduced motion, low power, no WebGL).
-- **Scroll** pushes it along with the page and lets go.
-- **Release.** It first appears from the nav mark the moment the hero lockup has docked.
+- **One still picture** behind every public page (`components/backdrop.tsx`), AVIF with JPEG
+  fallbacks, a 3:4 crop for upright screens.
+- **3D moss and vines** in front of it (`components/vines.tsx`, ThreeUI's Sylva in
+  `src/vendor/sylva`), standing on the foot of the screen. They fade and stop drawing as
+  the founder section rises, so they never draw together with the villa.
+- **The foot of the screen** is `--screen-h` and `--foot` (`globals.css`): the large
+  viewport height, and the strip a phone's address bar covers. Every fixed layer is
+  anchored to the bottom at `height: var(--screen-h)`, so the vines keep their place
+  whether the address bar is showing or not. No device-specific offsets.
 
 ### Fallbacks
 
 | Condition | Result |
 | --- | --- |
-| `prefers-reduced-motion: reduce` | No WebGL canvas at all. The hero is the final frame, then the headline block. The house is its still and a written list. No bird. |
-| Save-Data, or `deviceMemory` of 2GB or less | Same: the WebGL layer is never loaded. |
-| Frame rate under 42fps for two seconds | First the pixel ratio drops to 1. If it happens again the WebGL layer is removed for the visit: the bird goes and the house becomes its still. |
-| No WebGL | The house still and no bird; everything else unchanged. |
+| `prefers-reduced-motion: reduce` | No loading screen, no vines, no cursor reveal. The hero is the final frame, then the headline block. The house is its still and a written list of the four stages; nothing is pinned. |
+| Save-Data, or `deviceMemory` of 2GB or less | No vines and no cursor reveal. |
+| No WebGL | The picture without vines; the house keeps its still (`public/renders/villa-complete.png`) and its stage cards still follow the scroll. Opens in about a second locally. |
+| Touch screens | No cursor reveal (there is no pointer to follow). |
 | No JavaScript | All content visible in order; the hero is the final frame as an `<img>`. |
 | Tab in the background | Nothing is drawn. |
 
@@ -483,31 +463,33 @@ house, then we make it home.", opens the intro section instead.
 
 ## The 3D scene: blueprint to building
 
-Built in phase 3 (`components/house/house-section.tsx`, `components/scene/house.tsx`).
+Rebuilt on 2026-12-19 around the user's Blender villa and redesigned on 2026-12-26
+(`components/house/house-section.tsx`, `house-story.ts`, `src/vendor/villa/villa-scroll.js`).
+The procedural box house this section used to describe is in Git before 2026-12-19.
 
-A procedural two-storey house in the manner of the firm's elevations: a tall main
-block, a lower side block set forward and clad in dark stone, a car porch with a
-terrace over it, a pergola, a tall stair window. About 60 boxes merged into 11 meshes.
-It exists only while its section is within a screen of the viewport.
-
-The section pins for 360vh (280vh on phones). A scrubbed GSAP timeline, one unit per
-stage, tweens named channels on a plain object (`stage.house.rig`); the scene reads
-them each frame. Pose to pose.
-
-| Stage | Service | What assembles | Camera |
-| --- | --- | --- | --- |
-| 1 | Planning and 3D design | The plan draws itself on a one-metre grid; the massing stands up as outlines | High three-quarter view, descending |
-| 2 | Structure | Columns and ring beams rise as a copper wire frame, a storey at a time | Quarter orbit down to eye level |
-| 3 | Interiors | Walls, slabs, the front door and the stair fill in; the lines fade | Moves to the front |
-| 4 | Handover | The roof and pergola seat with `back.out(1.6)`, glass goes in, then night falls: the sun and sky dim to 28% as the windows and a porch lamp come on | Pulls back to the whole elevation |
-
-The pointer leans the camera by up to 0.08 radians. The picture is shifted right on wide
-screens and up on phones, clear of the one glass card, which lists all four stages on
-tablet and desktop and only the current one on phones. The bird is quiet throughout.
-
-Without the WebGL layer the section is a plain block: the heading, a still render of the
-finished house (`public/renders/house-handover.webp`, captured from this scene) and the
-four stages written out.
+- **One timeline drives everything.** The section pins for four screens on a desktop and
+  3.4 on a phone. One scrubbed GSAP timeline (ScrollTrigger id `house`) places the model
+  (`setProgress`), the stage cards, the rail and the background from the same numbers in
+  `house-story.ts`, so a card can never name a stage the model is not showing.
+- **Four stages over the villa's eight:** planning and 3D design (the plan) · structure
+  (foundation, frame, walls, roof) · interiors (glazing and fit-out) · handover (pool,
+  landscape, the finished villa).
+- **Floating cards.** Each stage has its own liquid-glass card that rises in beside the
+  model, holds, and leaves as the next arrives (pose to pose; follow-through on the list
+  inside). On phones the card sits under the model.
+- **The rail** under the heading shows four marks and a line that fills with the scroll.
+  Each mark is a button: it scrolls to its stage, and works from the keyboard.
+- **Background storytelling.** Copper drafting lines behind the model change with the
+  stage (setting-out lines for the plan, structure details for the frame) and fade out
+  as the finished house takes the light.
+- **No dead scroll, no hijack.** Something moves for every part of the pin; the page's own
+  scrolling is never taken over or snapped.
+- **Loading.** The pin and the still are there from the first paint. The model is a
+  background task (`lib/boot.ts`): it loads after the logo film and the vines, or at once
+  when the visitor is within 1.75 screens, and the still stands in until then.
+- **Pinned sections are clipped with `clip-path`, never `overflow`.** A fixed, pinned
+  section with `overflow: clip` makes Chrome report a full-screen layout shift when the pin
+  engages and lets go. `html` carries `overflow-x: clip` instead.
 
 ## Page plan
 
@@ -564,7 +546,7 @@ Do:
 - Keep copper for actions and "live" things.
 - Keep text on photographs inside a strong glass caption.
 - Give every pinned or animated sequence a still equivalent with the same content.
-- Simplify the bird first when anything stutters.
+- Simplify decoration first when anything stutters: the cursor reveal, then the vines.
 
 Don't:
 
@@ -578,33 +560,30 @@ Don't:
 
 ## Known gaps
 
-Recorded at the end of phase 5, so nobody mistakes them for decisions.
+Reviewed on 2026-12-26, so nobody mistakes them for decisions.
 
-- **Taste Skill's gate does not pass** (65 findings on its second round). Most are the
-  rules the brief overrides on purpose: pinned sections, a hero that runs past the
-  first screen, the horizontal gallery, WebGL on a service page, real phone numbers,
-  captions on photographs. Its copy lint passes with no fails and no warnings.
-- **Glass over empty ground.** Panels that sit on bare `ink` (the contact form, the
-  house's stage card) read as flat navy; the frost only shows over photographs and the
-  bird. The copper top edge is faint.
-- **The house is a diagram, not a rendering.** It has no shadows, and its lit windows
-  are flat panels.
+- **Never run on a real phone.** Every size from 320 to 2560px was checked in Chrome's
+  emulation only. Frame rate, touch following and the address-bar behaviour of the vines
+  on iOS Safari and Android Chrome are unmeasured on real devices.
+- **Safari and Firefox are untested.** Neither engine was available to the test runner.
+- **Taste Skill's gate does not pass.** Most findings are the rules the brief overrides
+  on purpose: pinned sections, a hero that runs past the first screen, the horizontal
+  gallery, WebGL on a service page, real phone numbers, captions on photographs.
+- **The villa's textures are heavy** (the model is 4.3 MB). It never blocks the page, but
+  reducing them by 1.5 to 2 MB is proposed and not done.
 - **No Flip transition** from a project card to its page.
-- **`.impeccable/design.json`** (Impeccable's token sidecar) has not been generated;
-  this file is maintained by hand.
-- **Never run on a real phone.** Frame rate, touch following and the low-power
-  fallback's threshold are unmeasured on the mid-range Android devices this site is for.
+- **`.impeccable/design.json`** has not been generated; this file is maintained by hand.
 
 ## Loading screen
 
-Added 2026-11-11 at the user's request, after a reference they supplied. A full-screen
-ink cover over the hero while the opening frames of the logo film load: the mark (44px),
-a 1px hairline that fills in copper (`scaleX`, linear, 0.3s per step), the line
-"Raising the frame" and a tabular percentage. The count is the real share of opening
-frames loaded. When they are in (or after 1.6s on a slow line) it fades over
-`dur.reveal` with `ease.out` and the film's load intro starts underneath. Principle:
-staging, and slow out on the lift. Not shown without scripting or under reduced motion;
-a CSS failsafe lifts it at 4s. The nav's call button stays above it.
+`components/preloader.tsx`, fed by `lib/boot.ts`. A full-screen ink cover with the mark, a
+hairline that fills in copper and a tabular percentage. Since 2026-12-26 it waits only for
+what the first screen needs: the font, the background picture and the 13 opening frames of
+the logo film. The vines and the villa are background tasks and never hold it shut. It
+opens at 9 s from navigation at the latest, and a CSS failsafe lifts it at 6 s if the
+script never runs (a script that arrives later than that leaves it lifted). Wheel, touch
+and scroll keys are refused while it is up. Not shown without scripting or under reduced
+motion. Principle: staging, and slow out on the lift.
 
 ## Premium pass (2026-12-25)
 
@@ -664,3 +643,26 @@ GSAP only; nothing from the reference is used.
   scrubbed from 90% to 55%. Opacity only, so the text stays readable to screen readers.
 - Scrub is direct where the smoother runs and 0.6s where it does not (phones).
 - These replace the one-shot card reveal in Services. Pinned sections are unchanged.
+
+## Pre-launch pass (2026-12-26)
+
+Where older text in this file disagrees, this section wins.
+
+- **Glass is a system.** `liquid-glass.css` starts with tokens (radii, tints, filters, rims,
+  depth, sheen) and six tiers: sheet, bar, panel, card, plate, control. A new surface picks
+  a tier; it does not get its own recipe. Details: `web/LIQUID-GLASS.md`.
+- **Architectural drawings carry dimensions.** A floor plan and an elevation
+  (`public/art/plan.svg`, `elevation.svg`, from `scripts/art/plans.py`) and `<Dimension>`
+  ticks in `components/art.tsx`. In-flow drawings are hidden under 1024px.
+  `data-ink="early"` starts a line reveal sooner for text near the top of a section.
+- **Liquid cursor reveal** (`components/cursor-reveal.tsx`). On dark sections the pointer
+  opens the ground like a thin film and shows the background picture beneath. It is a 2D
+  canvas at `z-index: -1` inside the hovered `[data-tone]` section: under all content,
+  taking no pointer events. Its brightness is capped (luminance 0.044) so text keeps AA
+  contrast, and it stays shut behind forms. Off on touch, reduced motion, Save-Data and
+  low memory; `data-cursor-reveal="off"` on a section switches it off there. Principle:
+  secondary action, with follow-through as the film closes.
+- **Status pages.** `app/not-found.tsx` and `app/error.tsx` share the `.status` rules in
+  `globals.css`: the mark, one line, the way home and the phone number.
+- **Touch targets** are at least 44px; the nav wordmark is dropped under 340px so the mark,
+  Menu and Call never collide.

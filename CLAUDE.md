@@ -199,8 +199,10 @@ unfinished or unverified.
   and `villa_timeline.json`, driven by `src/vendor/villa/villa-scroll.js` (vendored from
   the user's Blender package; only its default asset path changed), mounted by
   `house/house-section.tsx` on its own transparent canvas in `.house__view`, one of two WebGL
-  contexts (the vines are the other). The section's ScrollTrigger pin feeds `setProgress`; the villa's eight
-  stages map onto the card's four. Draco decoder is served from `public/draco`. It
+  contexts (the vines are the other). Since 2026-12-26 the pin is made at mount and one scrubbed
+  timeline (ScrollTrigger id `house`) drives model, cards, rail and background from the numbers in
+  `house/house-story.ts`; the villa's eight stages map onto the four cards. The still stands in
+  until the model has loaded. Draco decoder is served from `public/draco`. It
   registers a `villa` boot task. Its fallback still is
   `public/renders/villa-complete.png`, captured from the model. Bump `VILLA_VERSION`
   when the GLB changes.
@@ -228,14 +230,14 @@ unfinished or unverified.
   the wrong place.
 - Project links on the home page use `prefetch={false}`. Prefetching them preloads the
   project stylesheet, which browsers then log as "preloaded but not used".
-- The loading screen is `components/preloader.tsx` (2026-11-13): fixed, outside the
-  smooth-scroll content, z-index 40 under the nav. It waits for everything registered in
-  `lib/boot.ts` (the logo film's frames, the villa, the vines, the background picture, the
-  font), locks scrolling until then, and opens after 14s regardless. Anything heavy
-  added later must register a `boot.task()` and be built during loading, never on
-  scroll. Each task has its own timeout so one stalled layer cannot hold the page shut.
-  A CSS animation lifts the screen after 6s if the script never runs; it is
-  `display: none` without scripting or under reduced motion.
+- The loading screen is `components/preloader.tsx`: fixed, outside the smooth-scroll
+  content, z-index 40 under the nav. Since 2026-12-26 it waits only for the critical tasks in
+  `lib/boot.ts` (the font, the background picture, the logo film's 13 opening frames) and
+  opens 9s after navigation regardless. The vines and the villa are background tasks: each
+  asks `boot.turn()` and loads once the page is open and the scroll is calm, so they never
+  hold the page shut. Anything heavy added later must be a background task too. A CSS
+  animation lifts the screen after 6s if the script never runs; it is `display: none`
+  without scripting or under reduced motion.
 - Scroll-driven timelines take `scrub: scrubValue()` from `lib/gsap.ts`: `true` where
   ScrollSmoother is on (the page is already eased), `motion.scrubSmooth` elsewhere.
   Easing both made everything trail the wheel.
@@ -297,6 +299,29 @@ unfinished or unverified.
 - Liquid glass (2026-12-25, user's request, may be reversed): every container's glass look is in
   `components/liquid-glass.css` and `.tsx`, switched by `data-glass="liquid"` on `<html>`. Never
   edit older glass rules for it; keep it removable. Changes and undo steps: `web/LIQUID-GLASS.md`.
+- Pre-launch pass (2026-12-26, branch `pre-launch`; reports in `web/docs/`):
+  - Fixed layers use `--screen-h` and `--foot` (`globals.css`) and are anchored to the bottom,
+    so the vines hold their place when a phone's address bar comes and goes. Never add
+    device-specific offsets.
+  - A pinned section is clipped with `clip-path`, never `overflow` (Chrome reports a
+    full-screen layout shift otherwise); `html` has `overflow-x: clip`.
+  - Cursor reveal: `components/cursor-reveal.tsx`, a 2D canvas under each dark section's
+    content. Its brightness ceiling (0.044) protects text contrast; do not raise it.
+    `data-cursor-reveal="off"` switches it off for a section.
+  - Glass is tokens and tiers at the top of `liquid-glass.css`; pick a tier, do not write a
+    new recipe. New drawings come from `scripts/art/plans.py`; in-flow drawings hide under 1024px.
+  - Security headers: the CSP is in `next.config.ts` (production only); anything loaded from
+    another origin must be added there or it is blocked. `public/_headers` holds the rest.
+    API routes go through `lib/reviews/guard.ts`; `wrangler.jsonc` has a rate-limit binding
+    (`API_LIMITER`). The database works only with a `DB` binding or the HTTP settings, plus
+    `VISITOR_HASH_SECRET` (`web/docs/reviews-setup-guide.md`).
+  - `/brand`, `/photos`, `/founder`, `/renders` and `/loops` are cached as immutable: a
+    changed picture needs a new file name.
+  - The site's address comes from `NEXT_PUBLIC_SITE_URL` (`content/site.ts`); it is the
+    `workers.dev` address until the owner registers a domain.
+  - The private admin dashboard is a plan only (`web/docs/admin-dashboard-plan.md`); build
+    nothing from it until the user approves.
+  - Not checked: real phones, Safari, Firefox (no Xcode, no other engines installed).
 - Status: all five phases are done. Open items are listed in `PRODUCT.md` ("Open
   facts") and at the end of `DESIGN.md` ("Known gaps").
 
