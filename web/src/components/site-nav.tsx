@@ -69,16 +69,21 @@ export function SiteNav() {
   );
 
   // Escape closes the menu, and the page behind it does not scroll while it is open.
+  // The page is also made inert: the sheet covers it, so a screen reader or the Tab key
+  // must not wander into what cannot be seen (found in iOS Safari's accessibility tree).
   useEffect(() => {
     if (!menuOpen) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMenuOpen(false);
     };
+    const page = document.getElementById("smooth-wrapper");
     document.addEventListener("keydown", onKey);
     document.documentElement.style.overflow = "hidden";
+    page?.setAttribute("inert", "");
     return () => {
       document.removeEventListener("keydown", onKey);
       document.documentElement.style.overflow = "";
+      page?.removeAttribute("inert");
     };
   }, [menuOpen]);
 

@@ -5,8 +5,10 @@ Released as [JITHESH145/3d-website#1](https://github.com/JITHESH145/3d-website/p
 merge commit `8433a5d`, Cloudflare version `92fd38d5`, followed by
 [#2](https://github.com/JITHESH145/3d-website/pull/2) (`4b98929`, version `87f47ced`).
 
-Every measurement here was taken in headless Chrome on the developer's Mac. Nothing was
-run on a real phone, in Safari or in Firefox. Where a thing was not checked, it says so.
+Every measurement here was taken in headless Chrome on the developer's Mac. After the
+release the live site was also walked through in Safari on an iPhone simulator (section
+10, "iPhone simulator"). Nothing was run on a real phone, in desktop Safari or in Firefox.
+Where a thing was not checked, it says so.
 
 ## 1. Executive summary
 
@@ -34,7 +36,7 @@ run on a real phone, in Safari or in Firefox. Where a thing was not checked, it 
 
 | Task | Agent | Status | Verification | Blockers |
 | --- | --- | --- | --- | --- |
-| Mobile vine alignment | Lead | Verified (emulation) | Eleven phone and tablet sizes and landscape; vines measured on the screen's foot | A real iOS Safari and Android Chrome check |
+| Mobile vine alignment | Lead | Verified (emulation, and Safari on an iPhone simulator) | Eleven phone and tablet sizes and landscape; vines measured on the screen's foot; in the simulator the vines stand on the bottom edge with Safari's address bar shown and hidden | A real iPhone and an Android Chrome check |
 | Loading speed | Performance agent, lead | Verified | Same script before and after on the live site (section 3) | None |
 | Villa section redesign | House agent, lead | Verified (emulation) | Stage buttons, keyboard, reduced motion, no WebGL, layout shift 0 | None |
 | Premium UI and glass system | Design agent, lead | Verified (emulation) | Contact sheets at sixteen sizes | None |
@@ -51,7 +53,7 @@ run on a real phone, in Safari or in Firefox. Where a thing was not checked, it 
 
 | Feature | Root cause | Changes made | Verification | Status |
 | --- | --- | --- | --- | --- |
-| Vines misplaced on phones | Fixed layers were sized with `100vh` from the top, so they moved when the address bar changed the visible height | `--screen-h` (large viewport height) and `--foot`; layers anchored to the bottom; a size guard in the vines' `layout()` | Vines' box measured at 0 to 844 px on a 390x844 screen; sheets at eleven sizes | Verified in emulation; real phones not checked |
+| Vines misplaced on phones | Fixed layers were sized with `100vh` from the top, so they moved when the address bar changed the visible height | `--screen-h` (large viewport height) and `--foot`; layers anchored to the bottom; a size guard in the vines' `layout()` | Vines' box measured at 0 to 844 px on a 390x844 screen; sheets at eleven sizes | Verified in emulation and in Safari on an iPhone simulator; real phones not checked |
 | Slow first load | The loading screen waited for all 119 logo frames, the 4.3 MB model and the vines, and its time limit was counted from when the script ran | Critical and background tasks in `lib/boot.ts`; 9 s cap from navigation; frames coarse to fine; posters loaded near; recompressed posters and backdrop; long-lived caching | Section 3 | Verified |
 | Villa section felt frozen | The pin was made after the model loaded, cards did not follow the scroll, and nothing moved for stretches | One scrubbed timeline for model, cards, rail and background; pin at mount; the still stands in | Tap on each rail mark lands on its stage; keyboard; reduced motion and no WebGL keep the content | Verified in emulation |
 | Layout shift at pinned sections | A pinned (fixed) section with `overflow: clip` makes Chrome report a full-screen shift when the pin engages | `clip-path` on the pinned sections; `overflow-x: clip` on `html` | CLS 0 at sixteen sizes | Verified |
@@ -247,7 +249,10 @@ None found.
 
 - **Test on real phones.** A mid-range Android phone in Chrome and an iPhone in Safari:
   the vines when the address bar hides, the villa section by thumb, the menu, the contact
-  buttons. All phone checks so far are Chrome's emulation.
+  buttons. The phone checks so far are Chrome's emulation and Safari on an iPhone
+  simulator, which runs Safari's real engine on the Mac's processor and graphics: it shows
+  layout and behaviour, and says nothing about speed, heat or memory on a real phone.
+  Android has not been seen at all.
 - **Safari and Firefox on a desktop.** Neither was available to the test runner. Liquid
   glass and the cursor reveal are the parts most likely to differ.
 - **Decide the address.** `future-nest.in` is printed on the firm's photos and is not
@@ -281,7 +286,30 @@ None found.
 | Skip link, focus rings, labels, alt text, heading order, landmarks, 24 px minimum targets | Pass (scripted checks). Not a full WCAG 2.2 AA audit: no screen reader was used and contrast was not measured page by page |
 | Reduced motion; no WebGL | Pass: content present, nothing pinned or hidden |
 | Title, description, canonical, Open Graph, structured data, robots, sitemap | Present on every public page. `og:url` is not set |
+| Safari on an iPhone simulator (iPhone 18 Pro, iOS 27.3), live site | Pass, by hand: see "iPhone simulator" below |
 | Real iPhone or Android phone | **Not tested** |
-| Safari, Firefox | **Not tested** |
+| Desktop Safari, Firefox, Android Chrome | **Not tested** |
 | Real Google sign-in, real D1 database | **Not tested** (needs the owner's accounts) |
 | Automated regression tests in the repository | None were added. The check scripts lived in a temporary folder |
+
+### iPhone simulator (added 2026-12-26, after the release)
+
+The live site in Safari on Xcode's iPhone 18 Pro simulator, iOS 27.3, driven by hand.
+The developer also scrolled the whole home page in it.
+
+| Checked | Result |
+| --- | --- |
+| Loading screen | Shows, then lifts; the Call button is usable above it |
+| Logo film | Scrubs with the thumb |
+| Vines | Stand on the bottom edge with the address bar shown and with it hidden; no cut ends (`evidence/ios-sim-vines-bar-shown.jpg`, `ios-sim-vines-bar-hidden.jpg`) |
+| Villa section | Pins; the 3D model draws; the stage rail and glass card follow the scroll (`evidence/ios-sim-villa-stage-3.jpg`) |
+| Menu | Opens and closes. **Found:** the page behind the open menu was still in the accessibility tree, so VoiceOver could walk into content the sheet covers. Fixed: the page is `inert` while the menu is open (`site-nav.tsx`), checked in the simulator against the local build |
+| Contact form | Empty send shows both messages and puts the cursor in the first field |
+| Before/after | Dragging the handle by touch moved it from 50% to 84% |
+| Photos | Room filter (1 photo for Kitchens) and the viewer dialog, which is modal |
+| Deep links | `/#before-after` opens at the section |
+| Landscape | Layout holds; the bar keeps clear of the notch |
+
+Not possible there: reading Safari's console, measuring speed, the cursor reveal (it is
+for mouse pointers only). A simulator is not a phone: this does not replace the check on
+real hardware.

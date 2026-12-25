@@ -321,7 +321,8 @@ unfinished or unverified.
     `workers.dev` address until the owner registers a domain.
   - The private admin dashboard is a plan only (`web/docs/admin-dashboard-plan.md`); build
     nothing from it until the user approves.
-  - Not checked: real phones, Safari, Firefox.
+  - Checked by hand in Safari on an iPhone simulator. Not checked: real phones, Android,
+    desktop Safari, Firefox.
   - Cloudflare builds only `main`. Its builds of other branches fail in about 20 seconds
     whatever the code is (shown with the live commit itself), so a red "Workers Builds" check
     on a pull request says nothing about the change. Before merging, build a clean checkout
