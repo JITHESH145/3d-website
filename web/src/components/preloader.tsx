@@ -1,19 +1,26 @@
 "use client";
 
-import Image from "next/image";
 import { useRef } from "react";
 import { boot } from "@/lib/boot";
 import { gsap, motion, useGSAP } from "@/lib/gsap";
 import "./preloader.css";
 
-/** The page opens after this many seconds whatever is still loading, so a bad line never leaves it shut. */
-const CAP_SECONDS = 14;
+/**
+ * The page opens this long after the visit began (ms) whatever is still loading, so a bad
+ * line never leaves it shut. Counted from the start of the visit, not from when this
+ * script arrives: on a slow phone the script itself is several seconds in.
+ */
+const CAP_MS = 9000;
+/** If the script arrives after the cap, what the first screen needs still gets this long (ms). */
+const GRACE_MS = 1500;
 
 /**
- * The loading screen: the mark, a hairline that fills, and a count. It covers the
- * page until everything registered in lib/boot.ts is in place (the logo film's
- * frames, the construction villa, the background picture, the vines, the font), and the page
- * cannot be scrolled until then. The bar shows real progress, not a timer.
+ * The loading screen: the mark, a hairline that fills, and a count. It covers the page
+ * only until the first screen can be shown and used: the script is running, the font and
+ * the background picture are in, and on the home page so are the opening frames of the
+ * logo film. The page cannot be scrolled until then. The bar shows that progress, not a
+ * timer. Everything else (the rest of the film, the vines, the construction villa) loads
+ * after the page has opened; see lib/boot.ts.
  *
  * Fixed and outside the smooth-scroll content. It sits under the nav in the stacking
  * order. Without scripting, or under reduced motion, it never appears.
@@ -33,7 +40,10 @@ export function Preloader() {
       });
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        if (boot.isOpen()) {
+        // Already open, or the script is so late that the stylesheet's failsafe has lifted the
+        // screen by itself (6 s): leave it lifted rather than cover the page again.
+        if (boot.isOpen() || performance.now() > 6000) {
+          boot.open();
           gsap.set(root, { autoAlpha: 0 });
           return;
         }
@@ -63,12 +73,13 @@ export function Preloader() {
         window.addEventListener("touchmove", refuse, { passive: false });
         window.addEventListener("keydown", refuseKey);
 
-        const fonts = boot.task("fonts", 1, 4000);
+        // The font swaps in when it arrives, so it is waited for only briefly.
+        const fonts = boot.task("fonts", 1, 2000);
         document.fonts.ready.then(() => fonts.done());
 
         const picture = document.querySelector<HTMLImageElement>(".backdrop__img");
         if (picture && !picture.complete) {
-          const backdrop = boot.task("backdrop", 1, 6000);
+          const backdrop = boot.task("backdrop", 3, 6000);
           picture.addEventListener("load", backdrop.done, { once: true });
           picture.addEventListener("error", backdrop.done, { once: true });
         }
@@ -86,29 +97,27 @@ export function Preloader() {
           finished = true;
           show(1);
           unlock();
+          // The page underneath takes clicks from this moment, not from the end of the fade.
+          root.style.pointerEvents = "none";
+          gsap.to(root, { autoAlpha: 0, duration: motion.dur.base, ease: motion.ease.out });
           boot.open();
-          gsap.to(root, { autoAlpha: 0, duration: motion.dur.reveal, ease: motion.ease.out, delay: 0.15 });
         };
 
-        // Tasks register as their components mount. Give them a moment before an
-        // empty list can count as "everything is loaded".
-        let sealed = false;
+        // On the home page the logo film registers its opening frames a moment after this
+        // runs. Until it has, an empty list must not count as "everything is loaded".
+        const film = document.querySelector("[data-hero-film]");
         const update = () => {
+          const done = (!film || boot.has("frames")) && boot.allDone();
           // Hold the last few percent back until the page really is ready to open.
-          const done = sealed && boot.allDone();
           show(done ? 1 : Math.min(0.98, boot.fraction()));
           if (done) finish();
         };
         const unsubscribe = boot.subscribe(update);
-        const seal = window.setTimeout(() => {
-          sealed = true;
-          update();
-        }, 120);
-        const cap = window.setTimeout(finish, CAP_SECONDS * 1000);
+        const cap = window.setTimeout(finish, Math.max(GRACE_MS, CAP_MS - performance.now()));
+        update();
 
         return () => {
           unsubscribe();
-          window.clearTimeout(seal);
           window.clearTimeout(cap);
           unlock();
           root.classList.remove("pre--live");
@@ -121,7 +130,9 @@ export function Preloader() {
   return (
     <div className="pre" ref={rootRef} aria-hidden="true">
       <div className="pre__inner">
-        <Image className="pre__mark" src="/brand/mark.png" alt="" width={88} height={88} preload />
+        {/* A 3 KB file of its own, not next/image: the loading screen must not wait on an image service. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="pre__mark" src="/brand/mark-132.png" alt="" width={88} height={88} decoding="async" />
         <div className="pre__bar">
           <i data-pre-fill />
         </div>

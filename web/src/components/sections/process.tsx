@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Drafting } from "@/components/art";
 import { processSteps } from "@/content/projects";
 import "./sections.css";
 
@@ -18,9 +19,23 @@ export function Process() {
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!root) return;
 
     const videos = Array.from(root.querySelectorAll<HTMLVideoElement>("video"));
+    // The six posters are fetched when the section is a screen away, not with the first screen.
+    const posters = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        videos.forEach((video) => {
+          if (video.dataset.poster) video.poster = video.dataset.poster;
+        });
+        posters.disconnect();
+      },
+      { rootMargin: "100% 0px" },
+    );
+    posters.observe(root);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => posters.disconnect();
+
     const wide = window.matchMedia("(min-width: 1024px)");
     const visible = new Set<Element>();
     const sync = () => {
@@ -44,6 +59,7 @@ export function Process() {
     videos.forEach((video) => observer.observe(video));
     wide.addEventListener("change", sync);
     return () => {
+      posters.disconnect();
       observer.disconnect();
       wide.removeEventListener("change", sync);
       videos.forEach((video) => video.pause());
@@ -56,7 +72,8 @@ export function Process() {
   }, [active]);
 
   return (
-    <section className="section process" id="process" data-sheet data-tone="raised" ref={rootRef} aria-labelledby="process-title">
+    <section className="section process has-art" id="process" data-sheet data-tone="raised" ref={rootRef} aria-labelledby="process-title">
+      <Drafting />
       <div className="wrap">
         <div className="section__head">
           <h2 className="section__title type-headline" id="process-title" data-ink>
@@ -75,7 +92,7 @@ export function Process() {
               <video
                 className="process__film"
                 src={step.loop.src}
-                poster={step.loop.poster}
+                data-poster={step.loop.poster}
                 width={step.loop.width}
                 height={step.loop.height}
                 muted

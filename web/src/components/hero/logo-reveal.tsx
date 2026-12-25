@@ -5,7 +5,7 @@ import { ArrowDownIcon, PhoneIcon, WhatsAppIcon } from "@/components/icons";
 import { primaryPhone, site, whatsappHref } from "@/content/site";
 import { boot } from "@/lib/boot";
 import { gsap, motion, scrubValue, SplitText, useGSAP } from "@/lib/gsap";
-import { createFrameStore, FRAME_COUNT, type FrameStore, logoFrames } from "./frame-store";
+import { createFrameStore, FRAME_COUNT, type FrameStore, logoFrames, openingFrames } from "./frame-store";
 import "./logo-reveal.css";
 
 /* ---------- The film ---------- */
@@ -27,6 +27,26 @@ const FIT_BOX = { w: 0.46, h: 0.56 };
 const RING = { cx: 0.5016, cy: 0.425, d: 0.181 };
 /** Point on the scroll timeline (0 to 1) at which the headline comes in. */
 const SETTLE_AT = 0.8;
+
+/** The frames the intro plays. The page does not open without them, so the document asks for them itself. */
+const OPENING = openingFrames(FRAME_COUNT, INTRO_END);
+const frameUrl = (set: "desktop" | "mobile", index: number) => `/frames/${set}/frame_${String(index + 1).padStart(4, "0")}.webp`;
+/**
+ * Preloads, by screen: the opening frames where the film plays, the final frame where it
+ * stands still. The widths match the test in the component (`phone`), and each frame is
+ * asked for again by the frame store or the still, so none is fetched and left unused.
+ */
+const PRELOADS = (["mobile", "desktop"] as const).flatMap((set) => {
+  const width = set === "mobile" ? "(max-width: 767px)" : "(min-width: 768px)";
+  return [
+    ...OPENING.map((index) => ({
+      href: frameUrl(set, index),
+      media: `${width} and (prefers-reduced-motion: no-preference)`,
+      first: index === 0,
+    })),
+    { href: frameUrl(set, LAST_FRAME), media: `${width} and (prefers-reduced-motion: reduce)`, first: true },
+  ];
+});
 
 type View = { w: number; h: number; dpr: number; navBottom: number };
 /** `feather`: this screen is a shape the picture cannot always fill, so its edges are melted into the ground. */
@@ -150,7 +170,7 @@ export function LogoReveal() {
       let lastFrame = 0;
       const render = (force = false) => {
         const frame = state.intro + (LAST_FRAME - state.intro) * state.p;
-        // Have the frames just ahead decoded before the scroll reaches them.
+        // Have the frames just ahead loaded and decoded before the scroll reaches them.
         if (!stillFrame) store?.warm(frame, frame - lastFrame);
         lastFrame = frame;
         const image = stillFrame ?? store?.nearest(frame) ?? null;
@@ -181,7 +201,7 @@ export function LogoReveal() {
           stillFrame = image;
           render(true);
         };
-        image.src = `/frames/${frameSet}/frame_${String(FRAME_COUNT).padStart(4, "0")}.webp`;
+        image.src = frameUrl(frameSet, LAST_FRAME);
 
         const observer = new ResizeObserver(measure);
         observer.observe(stage);
@@ -204,19 +224,23 @@ export function LogoReveal() {
         ).connection;
         const lite = Boolean(connection?.saveData) || /2g|3g/.test(connection?.effectiveType ?? "");
 
+        // The milestones belong to this showing of the film (see lib/boot.ts).
+        boot.reset("intro", "film:coarse", "film");
         const intro = gsap.to(state, {
           intro: INTRO_END,
           duration: 1,
           ease: "power1.inOut",
           paused: true,
           onUpdate: () => render(),
+          // The heavier layers wait for this, so they never start in the middle of it.
+          onComplete: () => boot.mark("intro"),
         });
-        const introFrames = INTRO_END / 2 + 1;
         let introLoaded = 0;
 
-        // The whole film is part of what the loading screen waits for (components/preloader.tsx).
-        // The intro plays once that screen lifts and the opening frames are in.
-        const framesTask = boot.task("frames", 6, 12000);
+        // Only the opening frames are part of what the loading screen waits for
+        // (components/preloader.tsx). The intro plays once that screen lifts and they are
+        // in; the rest of the film loads from then on, ahead of the scroll.
+        const framesTask = boot.task("frames", 2, 6000);
         let pageOpen = false;
         let introStarted = false;
         let introFallback: gsap.core.Tween | null = null;
@@ -226,14 +250,8 @@ export function LogoReveal() {
           intro.play();
         };
         const tryIntro = () => {
-          if (pageOpen && introLoaded >= introFrames) startIntro();
+          if (pageOpen && introLoaded >= OPENING.length) startIntro();
         };
-        const offOpen = boot.whenOpen(() => {
-          pageOpen = true;
-          tryIntro();
-          // If the loading screen gave up waiting on a slow line, do not wait much longer here.
-          if (!introStarted) introFallback = gsap.delayedCall(1.6, startIntro);
-        });
 
         store = createFrameStore(logoFrames(frameSet), {
           introEnd: INTRO_END,
@@ -245,18 +263,40 @@ export function LogoReveal() {
             }
             render();
           },
-          onProgress: (settled, total) => {
+          onOpening: (settled, total) => {
             framesTask.progress(settled / total);
             if (settled >= total) framesTask.done();
           },
+          onCoarse: () => {
+            boot.mark("film:coarse");
+            // The film can now be scrubbed from end to end. The vines stand behind its last
+            // third, so their code is fetched next (components/vines.tsx) and the film's
+            // finer passes take a smaller share of the line until it is in.
+            if (boot.reached("vines:code")) return;
+            store?.giveWay(true);
+            boot.after(["vines:code"], 5000).then(() => store?.giveWay(false));
+          },
+          onComplete: () => boot.mark("film"),
+        });
+
+        const offOpen = boot.whenOpen(() => {
+          pageOpen = true;
+          store?.release();
+          tryIntro();
+          // If the loading screen gave up waiting on a slow line, do not wait much longer here.
+          if (!introStarted) introFallback = gsap.delayedCall(1.6, startIntro);
         });
 
         // --- The dock: the lockup travels on an arc into the nav's logo slot.
         const dock = { tx: 0, ty: 0, cx: 0, cy: 0, scale: 1 };
+        // A setter, not gsap.set: this runs on every scroll update, inside the timeline's
+        // callback, where GSAP records each new tween against this component until it
+        // unmounts. One per update is memory that only ever grows.
+        const setFilm = gsap.quickSetter(film, "css") as (vars: gsap.TweenVars) => void;
         const applyDock = () => {
           const p = state.dock;
           const q = 1 - p;
-          gsap.set(film, {
+          setFilm({
             x: 2 * q * p * dock.cx + p * p * dock.tx,
             y: 2 * q * p * dock.cy + p * p * dock.ty,
             // Shrinking by a constant ratio per step reads as steady; a linear scale stalls at the end.
@@ -373,6 +413,8 @@ export function LogoReveal() {
           introFallback?.kill();
           store?.stop();
           store = null;
+          // The setter's work is not undone with the rest of the context.
+          gsap.set(film, { clearProps: "transform" });
           setSettled(false);
           // Tell the stylesheet the hero no longer owns the nav's logo slot.
           document.documentElement.classList.add("hero-off");
@@ -425,6 +467,17 @@ export function LogoReveal() {
 
   return (
     <section className="hero" id="top" ref={rootRef} aria-labelledby="hero-title">
+      {PRELOADS.map((preload) => (
+        <link
+          key={preload.href + preload.media}
+          rel="preload"
+          as="image"
+          type="image/webp"
+          href={preload.href}
+          media={preload.media}
+          fetchPriority={preload.first ? "high" : undefined}
+        />
+      ))}
       <div className="hero__stage" data-hero-stage>
         <div className="hero__film" data-hero-film>
           <canvas

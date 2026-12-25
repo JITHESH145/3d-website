@@ -9,7 +9,10 @@ import { gsap, motion, scrubValue, ScrollTrigger, SplitText, useGSAP } from "@/l
  * - [data-sheet]  a whole section moves like a page: it arrives tilted and small, straightens
  *                 and fills the screen, then tilts the other way and shrinks as it leaves.
  * - [data-rise]   a card comes up and into focus as its own row enters.
- * - [data-ink]    a heading's words go from dim to full strength as it crosses the screen.
+ * - [data-ink]    a heading's words go from dim to full strength as it crosses the screen
+ *                 (data-ink="early": by the time it is a fifth of the way up, for the
+ *                 projects heading, which stops low on the screen when its row pins).
+ * - [data-draw]   an architectural drawing is drawn in from the left as it comes up.
  *
  * Rendered last on the home page; it reaches across sections, so it asks `document`.
  * Under reduced motion none of it runs and everything is simply in place.
@@ -29,6 +32,9 @@ export function ScrollStyle() {
 
       gsap.utils.toArray<HTMLElement>("[data-sheet]", document).forEach((sheet, index, all) => {
         const last = index === all.length - 1;
+        // One setter, reused: gsap.set() here made a new tween on every scroll update, and
+        // the surrounding context kept them all.
+        const setPose = gsap.quickSetter(sheet, "css") as (vars: gsap.TweenVars) => void;
         const pose = (self: ScrollTrigger) => {
           const screen = window.innerHeight;
           const scroll = self.scroll();
@@ -36,7 +42,7 @@ export function ScrollStyle() {
           const arrived = clamp01((scroll - self.start) / (screen * 0.7));
           // 0 until the page starts to leave, 1 as its foot reaches the top. The last page never leaves.
           const leaving = last ? 0 : clamp01((scroll - (self.end - screen * 0.55)) / (screen * 0.55));
-          gsap.set(sheet, {
+          setPose({
             rotation: tilt * (1 - arrived) - tilt * leaving,
             scale: 1 - shrink * (1 - arrived) - shrink * leaving,
             // Turn about the part of the page that is on screen: its head on the way in, its foot on the way out.
@@ -81,7 +87,12 @@ export function ScrollStyle() {
             opacity: 1,
             ease: motion.ease.scrub,
             stagger: 0.12,
-            scrollTrigger: { trigger: title, start: "top 90%", end: "top 55%", scrub },
+            // A heading that stops where its section pins never climbs to the middle of the
+            // screen, so it has to finish on the way in or half of it stays dim for good.
+            scrollTrigger:
+              title.dataset.ink === "early"
+                ? { trigger: title, start: "top 100%", end: "top 78%", scrub }
+                : { trigger: title, start: "top 90%", end: "top 55%", scrub },
           },
         );
         return split;
