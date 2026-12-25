@@ -138,7 +138,7 @@ The full audit is `security-audit.md`. Nothing critical or high.
 | M2 | Enquiry form accepted cross-site requests | Medium | Fixed, tested |
 | M3 | Enquiry limit could be passed | Medium | Fixed, tested |
 | M4 | Review submissions unlimited | Medium | Fixed, tested |
-| M5 | Database reached over the account API, which has a shared limit | Medium | **Open.** Code prefers a `DB` binding; the binding needs the owner's database id |
+| M5 | Database reached over the account API, which has a shared limit | Medium | `DB` binding declared on 2026-12-26 for the new `futurenest` database. Not exercised until `VISITOR_HASH_SECRET` is set on the Worker |
 | M6 | In-memory limits do not hold on Workers | Medium | Rate-limit binding deployed and accepted by Cloudflare. Its effect is not observable until the database is set up (section 9) |
 | L1 | No Content-Security-Policy | Low | Fixed, live |
 | L2 to L6 | Admin by email alone; email fragments in public; text clean-up; loose input checks; visitor-code key | Low | Fixed, tested. A missing key now fails closed |

@@ -61,9 +61,9 @@ You do not build any of this. You only supply the settings it reads.
 | # | What | Where |
 | --- | --- | --- |
 | 1 | A Google Cloud project with an OAuth client of type "Web application" | Google Cloud console (section 2) |
-| 2 | A D1 database | Cloudflare dashboard or Wrangler (section 3) |
-| 3 | The two tables | `db/schema.sql` applied once (section 4) |
-| 4 | How the Worker reaches D1: the `DB` binding, or three variables for the HTTP API | `wrangler.jsonc`, or the Worker's settings (section 7) |
+| 2 | A D1 database | **Done 2026-12-26:** `futurenest`, Asia-Pacific, in the account that holds the Worker |
+| 3 | The two tables | **Done 2026-12-26:** `db/schema.sql` applied; `reviews`, `enquiries` and three indexes present, both empty |
+| 4 | How the Worker reaches D1: the `DB` binding, or three variables for the HTTP API | **Done 2026-12-26:** the `DB` binding is in `wrangler.jsonc` (route A). Still needed: the `VISITOR_HASH_SECRET` secret (section 7); until it is set the site treats the database as absent |
 | 5 | The Google client ID and the admin list | The Worker's settings and build settings (sections 6, 7) |
 | 6 | A deploy, then the checks in section 12 | Workers Builds |
 
