@@ -2,8 +2,8 @@
  * Facts about the business, in one place. Every call button, WhatsApp link, email
  * link, the structured data and the location card read from here.
  *
- * The phone number, email, years and project count were given by the owner on
- * 2026-12-20. Everything marked TODO(client) still needs the owner's confirmation.
+ * The email, years and project count were given by the owner on 2026-12-20; the phone
+ * number was changed on 2026-12-26. Everything marked TODO(client) still needs the owner's confirmation.
  */
 
 export type Phone = {
@@ -27,7 +27,7 @@ export const site = {
    * Cloudflare's build variables (or change the address below) and deploy again.
    */
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://3d-website.jitheshps559.workers.dev").replace(/\/+$/, ""),
-  phones: [{ label: "+91 81292 88387", tel: "+918129288387", whatsapp: "918129288387" }] satisfies Phone[],
+  phones: [{ label: "+91 91886 35580", tel: "+919188635580", whatsapp: "919188635580" }] satisfies Phone[],
   email: "futurenest.in@gmail.com" as string | null,
   // TODO(client): opening hours.
   hours: null as string | null,

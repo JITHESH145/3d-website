@@ -209,7 +209,7 @@ One family, two widths: **Archivo** (variable, weight and width axes) through
   the headline holds three lines.
 - Labels are sentence case at 14px, weight 500. No all-caps tracked labels, no mono.
 - Numerals in the numbers row use tabular figures.
-- Headings always name a thing. Buttons are a verb and an object ("Call +91 81292 88387",
+- Headings always name a thing. Buttons are a verb and an object ("Call +91 91886 35580",
   "See the projects").
 
 Provenance: Taste Skill dealt Source Serif 4 / Libre Franklin first, then Schibsted
@@ -442,7 +442,7 @@ it always completes; it reverses at double speed on the way back up.
 - Headline: three lines rising from masks (0.9s, `expo.out`, 70ms stagger).
 - Photograph: the staircase through the timber portal (set C), uncovered from its foot.
 - Lead, then the two actions (60ms stagger), then the glass caption.
-- Actions: copper **Call +91 81292 88387** and quiet **Message on WhatsApp**. A projects
+- Actions: copper **Call +91 91886 35580** and quiet **Message on WhatsApp**. A projects
   link was dropped from the hero: for this audience the second action is WhatsApp.
 
 Layouts: desktop is text in columns 1 to 6 and a 4:5 photograph in columns 8 to 12, top
