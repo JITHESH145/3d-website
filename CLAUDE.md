@@ -145,7 +145,7 @@ Decisions the user made on 2026-11-11 (details in `PRODUCT.md`):
 - Positioning: one team from foundation to furnished handover.
 - No identifiable clients: no homeowners, families, ceremony guests or private portraits.
   Site workers at a distance or from behind are fine.
-- Contact details (updated by the owner on 2026-12-20): +91 81292 88387 for calls and
+- Contact details (number changed by the user on 2026-12-26): +91 91886 35580 for calls and
   WhatsApp, futurenest.in@gmail.com, 5+ years, 70+ projects. All of them live in
   `web/src/content/site.ts`. The office (2026-12-25) is in Koratty, near Navya Bakers, with
   the owner's own Google Maps link. The domain `future-nest.in` still needs confirming.
